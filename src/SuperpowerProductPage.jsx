@@ -1,14 +1,13 @@
 import { motion } from 'framer-motion'
 import { SUPERPOWERS } from './superpowers.js'
+import { formatRupees, superpowerKey, superpowerToCartEntry } from './catalog.js'
 
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const pad = (n) => String(n).padStart(2, '0')
-const keyOf = (item) => `superpower-${item.id}`
 
 export default function SuperpowerProductPage({
   item,
   index,
-  bag,
+  bagQtyByKey,
   sizeChoice,
   onSize,
   onAdd,
@@ -16,6 +15,7 @@ export default function SuperpowerProductPage({
   onClose,
 }) {
   const selected = sizeChoice[item.id] ?? item.sizes[2]
+  const qtyInBag = bagQtyByKey[superpowerKey(item)] ?? 0
   const others = SUPERPOWERS.filter((p) => p.id !== item.id).slice(0, 3)
 
   return (
@@ -89,7 +89,7 @@ export default function SuperpowerProductPage({
             <h1 className="mt-2 font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
               {item.name}
             </h1>
-            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{rupees(item.price)}</p>
+            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{formatRupees(item.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
@@ -100,7 +100,7 @@ export default function SuperpowerProductPage({
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-                SELECT SIZE (UK)
+                SELECT SIZE
               </span>
               <span className="font-mono text-[10px] text-[#B4DFE5]">
                 TRUE TO SIZE · RELAXED FIT
@@ -128,16 +128,20 @@ export default function SuperpowerProductPage({
 
           <button
             type="button"
-            onClick={() => onAdd([keyOf(item)])}
+            onClick={() => onAdd(superpowerToCartEntry(item, selected))}
             className="flex w-full items-center justify-between border-2 border-[#303C6C]/40 bg-[#F4976C] px-6 py-4 font-wide text-xs font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
           >
-            <span>{bag.has(keyOf(item)) ? 'Added to Bag ✓' : 'Add to Bag 🛒'}</span>
-            <span className="font-mono">{rupees(item.price)}</span>
+            <span>
+              {qtyInBag > 0
+                ? `In Bag (${qtyInBag}) · Add ${selected}`
+                : `Add ${selected} to Bag 🛒`}
+            </span>
+            <span className="font-mono">{formatRupees(item.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
             {[
-              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual UK size for an easy layered fit, or size down for a closer cut.'],
+              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual size for an easy layered fit, or size down for a closer cut.'],
               ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
               ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
             ].map(([title, body]) => (
@@ -169,7 +173,7 @@ export default function SuperpowerProductPage({
                   <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
                     {p.name}
                   </p>
-                  <p className="font-mono text-[9px] text-[#D2FDFF]">{rupees(p.price)}</p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(p.price)}</p>
                 </button>
               ))}
             </div>

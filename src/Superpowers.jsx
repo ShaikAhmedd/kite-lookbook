@@ -1,17 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { SUPERPOWERS } from './superpowers.js'
 import { filterBySearch } from './search.js'
+import { formatRupees, superpowerKey, superpowerToCartEntry } from './catalog.js'
 import SuperpowerProductPage from './SuperpowerProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const TICKER = 'SUPERPOWERS · KITE STUDIO · FIVE EDITIONS · '
 
-export default function Superpowers({ bag, onAdd, search }) {
+export default function Superpowers({
+  bagQtyByKey,
+  onAdd,
+  search,
+  onClearSearch,
+  requestedSuperpower,
+  onClearRequestedSuperpower,
+}) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
-  const visibleSuperpowers = filterBySearch(SUPERPOWERS, search || '')
+  const visibleSuperpowers = useMemo(() => filterBySearch(SUPERPOWERS, search || ''), [search])
   const count = visibleSuperpowers.length
+
+  useEffect(() => {
+    if (requestedSuperpower) {
+      setActive(requestedSuperpower)
+      onClearRequestedSuperpower?.()
+    }
+  }, [requestedSuperpower, onClearRequestedSuperpower])
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setActive(null)
@@ -28,10 +43,11 @@ export default function Superpowers({ bag, onAdd, search }) {
     }
   }, [active])
 
-  const activeIndex = active ? visibleSuperpowers.findIndex((p) => p.id === active.id) : -1
+  const activeIndex = active ? SUPERPOWERS.findIndex((p) => p.id === active.id) : -1
 
   return (
     <section
+      id="superpowers"
       aria-label="Superpowers"
       className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]"
     >
@@ -58,36 +74,72 @@ export default function Superpowers({ bag, onAdd, search }) {
         </div>
       </div>
 
-      <div className="relative z-10 flex min-h-[500px] flex-1 items-center px-4 py-6 md:px-10 md:py-8">
-        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
-          {visibleSuperpowers.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActive(item)}
-              aria-label={`${item.name} product page`}
-              className="group relative flex flex-col overflow-hidden border border-[#FBE8A6]/20 bg-[#1C2444] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F4976C] hover:shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
-            >
-              <span className="absolute top-2 left-2 z-10 border border-[#1C2444] bg-[#B4DFE5] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#1C2444]">
-                {pad(i + 1)}
-              </span>
-              <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#435292,#1C2444_75%)] p-3">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  loading="lazy"
-                  className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
-                <span className="truncate font-wide text-[10px] font-semibold uppercase tracking-wide text-[#FBE8A6]">
-                  {item.name}
-                </span>
-                <span className="font-mono text-[10px] text-[#D2FDFF]">₹{item.price.toLocaleString('en-IN')}</span>
-              </div>
-            </button>
-          ))}
-        </div>
+      <div className="relative z-10 flex min-h-[500px] flex-1 items-center justify-center px-4 py-6 md:px-10 md:py-8">
+        {visibleSuperpowers.length === 0 ? (
+          <div className="max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">SUPERPOWERS // 0 MATCHES</p>
+            <p className="mt-2 font-wide text-lg font-semibold uppercase">No editions match “{search.trim()}”</p>
+            <p className="mt-1 text-xs text-[#B4DFE5]">Try “hoodie”, “harry potter”, “spiderman”, or “doomdays”.</p>
+            {onClearSearch && (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                className="mt-5 bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#1C2444]"
+              >
+                Show all editions
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            {visibleSuperpowers.map((item, i) => {
+              const qty = bagQtyByKey[superpowerKey(item)] ?? 0
+              return (
+                <div
+                  key={item.id}
+                  className="group relative flex flex-col overflow-hidden border border-[#FBE8A6]/20 bg-[#1C2444] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F4976C] hover:shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActive(item)}
+                    aria-label={`${item.name} product page`}
+                    className="flex flex-1 flex-col text-left"
+                  >
+                    <span className="absolute top-2 left-2 z-10 border border-[#1C2444] bg-[#B4DFE5] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#1C2444]">
+                      {pad(i + 1)}
+                    </span>
+                    <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#435292,#1C2444_75%)] p-3">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
+                      <span className="truncate font-wide text-[10px] font-semibold uppercase tracking-wide text-[#FBE8A6]">
+                        {item.name}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#D2FDFF]">{formatRupees(item.price)}</span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAdd(superpowerToCartEntry(item, sizeChoice[item.id]))}
+                    aria-label={`Add ${item.name} to bag`}
+                    className={`border-t border-[#FBE8A6]/15 px-3 py-2 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors ${
+                      qty > 0
+                        ? 'bg-[#B4DFE5] text-[#1C2444] hover:bg-[#F4976C]'
+                        : 'bg-[#303C6C]/70 text-[#FBE8A6] hover:bg-[#F4976C] hover:text-[#1C2444]'
+                    }`}
+                  >
+                    {qty > 0 ? `In Bag (${qty}) · + Add` : 'Quick Add +'}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-3 md:px-10">
@@ -102,7 +154,7 @@ export default function Superpowers({ bag, onAdd, search }) {
           <SuperpowerProductPage
             item={active}
             index={activeIndex}
-            bag={bag}
+            bagQtyByKey={bagQtyByKey}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}

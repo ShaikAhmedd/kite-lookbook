@@ -1,14 +1,13 @@
 import { motion } from 'framer-motion'
 import { SHOES } from './shoes.js'
+import { formatRupees, shoeKey, shoeToCartEntry } from './catalog.js'
 
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const pad = (n) => String(n).padStart(2, '0')
-const keyOf = (shoe) => `shoe-${shoe.id}`
 
 export default function ShoeProductPage({
   shoe,
   index,
-  bag,
+  bagQtyByKey,
   sizeChoice,
   onSize,
   onAdd,
@@ -16,6 +15,7 @@ export default function ShoeProductPage({
   onClose,
 }) {
   const selected = sizeChoice[shoe.id] ?? shoe.sizes[2]
+  const qtyInBag = bagQtyByKey[shoeKey(shoe)] ?? 0
   const others = SHOES.filter((s) => s.id !== shoe.id).slice(0, 3)
 
   return (
@@ -89,7 +89,7 @@ export default function ShoeProductPage({
             <h1 className="mt-2 font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
               {shoe.name}
             </h1>
-            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{rupees(shoe.price)}</p>
+            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{formatRupees(shoe.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
@@ -128,11 +128,15 @@ export default function ShoeProductPage({
 
           <button
             type="button"
-            onClick={() => onAdd([keyOf(shoe)])}
+            onClick={() => onAdd(shoeToCartEntry(shoe, selected))}
             className="flex w-full items-center justify-between border-2 border-[#303C6C]/40 bg-[#F4976C] px-6 py-4 font-wide text-xs font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
           >
-            <span>{bag.has(keyOf(shoe)) ? 'Added to Bag ✓' : 'Add to Bag 🛒'}</span>
-            <span className="font-mono">{rupees(shoe.price)}</span>
+            <span>
+              {qtyInBag > 0
+                ? `In Bag (${qtyInBag}) · Add UK ${selected}`
+                : `Add UK ${selected} to Bag 🛒`}
+            </span>
+            <span className="font-mono">{formatRupees(shoe.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
@@ -169,7 +173,7 @@ export default function ShoeProductPage({
                   <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
                     {s.name}
                   </p>
-                  <p className="font-mono text-[9px] text-[#D2FDFF]">{rupees(s.price)}</p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(s.price)}</p>
                 </button>
               ))}
             </div>

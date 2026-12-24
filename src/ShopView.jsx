@@ -1,24 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { formatRupees, lookItemKey, lookItemToCartEntry, lookThumbStyle } from './catalog.js'
 
 const ZOOM = 2.2
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 
-// Crops a square thumbnail around a hotspot (the shot is 3:4)
-function thumbStyle(shot, { x, y }) {
-  const s = 2.6
-  const posX = clamp(((x / 100) * s - 0.5) / (s - 1), 0, 1)
-  const h = s * (4 / 3)
-  const posY = clamp(((y / 100) * h - 0.5) / (h - 1), 0, 1)
-  return {
-    backgroundImage: `url(${shot})`,
-    backgroundSize: `${s * 100}%`,
-    backgroundPosition: `${posX * 100}% ${posY * 100}%`,
-  }
-}
-
-export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
+export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpenCart, onClose }) {
   const card = useRef(null)
   const zoom = useRef(null)
   const panel = useRef(null)
@@ -26,9 +13,9 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
   const [hover, setHover] = useState(null)
   const [pinned, setPinned] = useState(null)
   const focus = hover ?? pinned
-  const keys = look.items.map((_, i) => `${index}-${i}`)
+  const entries = look.items.map((item, i) => lookItemToCartEntry(look, index, item, i))
   const total = look.items.reduce((sum, item) => sum + item.price, 0)
-  const allAdded = keys.every((k) => bag.has(k))
+  const allAdded = entries.every((e) => (bagQtyByKey[e.baseKey] ?? 0) > 0)
 
   useEffect(() => {
     const mobile = window.innerWidth < 768
@@ -36,12 +23,17 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
     const shown = { autoAlpha: 1, xPercent: 0, yPercent: 0 }
     gsap.to(panel.current, { ...(open ? shown : hidden), duration: 0.7, ease: 'power3.inOut', overwrite: true })
     gsap.to(card.current, { autoAlpha: open ? 1 : 0, scale: open ? 1 : 0.92, duration: 0.6, delay: open ? 0.2 : 0, ease: 'power3.out' })
-    if (open) gsap.delayedCall(0.05, () => closeButton.current.focus({ preventScroll: true }))
+    if (open) gsap.delayedCall(0.05, () => closeButton.current?.focus({ preventScroll: true }))
     else {
       setHover(null)
       setPinned(null)
     }
   }, [open])
+
+  useEffect(() => {
+    setHover(null)
+    setPinned(null)
+  }, [index])
 
   useEffect(() => {
     const item = focus === null ? null : look.items[focus]
@@ -68,6 +60,7 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
               <div key={`${index}-${i}`} className="absolute h-0 w-0" style={{ left: `${item.x}%`, top: `${item.y}%` }}>
                 <div data-spot className="relative h-0 w-0">
                   <button
+                    type="button"
                     {...hoverProps(i)}
                     onClick={() => toggle(i)}
                     aria-label={item.name}
@@ -96,32 +89,57 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
           <h2 className="font-wide text-lg font-semibold">
             In this look <span className="font-mono text-[10px] font-normal text-[#B4DFE5]">{look.items.length} PIECES</span>
           </h2>
-          <button ref={closeButton} onClick={onClose} aria-label="Close" className="text-xl">✕</button>
+          <button ref={closeButton} type="button" onClick={onClose} aria-label="Close" className="text-xl">✕</button>
         </div>
 
         <ul className="min-h-0 flex-1 overflow-y-auto px-3">
-          {look.items.map((item, i) => (
-            <li key={`${index}-${i}`} {...hoverProps(i)} className={`flex items-center gap-3 rounded-xl p-2 ${focus === i ? 'bg-[#F4976C]/25' : ''}`}>
-              <button onClick={() => toggle(i)} aria-pressed={pinned === i} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <span className="h-14 w-14 shrink-0 rounded-lg bg-[#FBE8A6]" style={thumbStyle(look.shot, item)} />
-                <span className="min-w-0">
-                  <span className="block font-mono text-[10px] text-[#B4DFE5]">{i + 1} · {item.tone.toUpperCase()}</span>
-                  <span className="block truncate text-sm font-semibold">{item.name}</span>
-                  <span className="block font-mono text-xs text-[#D2FDFF]">{rupees(item.price)}</span>
-                </span>
-              </button>
-              <button onClick={() => onAdd([keys[i]])} aria-label={`Add ${item.name} to bag`} className="h-9 w-9 shrink-0 rounded-full border border-[#B4DFE5]/50 text-[#B4DFE5]">
-                {bag.has(keys[i]) ? '✓' : '+'}
-              </button>
-            </li>
-          ))}
+          {look.items.map((item, i) => {
+            const qty = bagQtyByKey[lookItemKey(index, i)] ?? 0
+            return (
+              <li key={`${index}-${i}`} {...hoverProps(i)} className={`flex items-center gap-3 rounded-xl p-2 ${focus === i ? 'bg-[#F4976C]/25' : ''}`}>
+                <button type="button" onClick={() => toggle(i)} aria-pressed={pinned === i} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                  <span className="h-14 w-14 shrink-0 rounded-lg bg-[#FBE8A6]" style={lookThumbStyle({ shot: look.shot, x: item.x, y: item.y })} />
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[10px] text-[#B4DFE5]">{i + 1} · {item.tone.toUpperCase()}</span>
+                    <span className="block truncate text-sm font-semibold">{item.name}</span>
+                    <span className="block font-mono text-xs text-[#D2FDFF]">{formatRupees(item.price)}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAdd(entries[i])}
+                  aria-label={`Add ${item.name} to bag`}
+                  className={`flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full border px-2 font-mono text-xs transition-colors ${
+                    qty > 0
+                      ? 'border-[#F4976C] bg-[#F4976C] font-bold text-[#1C2444]'
+                      : 'border-[#B4DFE5]/50 text-[#B4DFE5] hover:border-[#F4976C] hover:text-[#F4976C]'
+                  }`}
+                >
+                  {qty > 0 ? `${qty}+` : '+'}
+                </button>
+              </li>
+            )
+          })}
         </ul>
 
-        <div className="border-t border-[#FBE8A6]/15 p-4">
-          <button onClick={() => onAdd(keys)} className="flex w-full justify-between rounded-full bg-[#F4976C] px-5 py-3 text-sm font-semibold text-[#303C6C]">
-            <span>{allAdded ? 'Full look added ✓' : 'Add full look'}</span>
-            <span className="font-mono">{rupees(total)}</span>
+        <div className="space-y-2 border-t border-[#FBE8A6]/15 p-4">
+          <button
+            type="button"
+            onClick={() => onAdd(entries)}
+            className="flex w-full justify-between rounded-full bg-[#F4976C] px-5 py-3 text-sm font-semibold text-[#303C6C] transition-colors hover:bg-[#FBE8A6]"
+          >
+            <span>{allAdded ? 'Add full look again' : 'Add full look'}</span>
+            <span className="font-mono">{formatRupees(total)}</span>
           </button>
+          {allAdded && onOpenCart && (
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="w-full rounded-full border border-[#B4DFE5]/40 py-2 font-mono text-[10px] tracking-[0.2em] text-[#D2FDFF] uppercase hover:border-[#B4DFE5]"
+            >
+              View bag ↗
+            </button>
+          )}
         </div>
       </aside>
     </div>

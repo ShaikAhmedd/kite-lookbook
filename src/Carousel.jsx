@@ -1,18 +1,25 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { LOOKS } from './looks.js'
 import { filterBySearch } from './search.js'
 
-const COUNT = LOOKS.length
-// -2 (far left) ... 0 (centre) ... 2 (far right)
-const offsetOf = (i, active) => ((i - active + COUNT + 2) % COUNT) - 2
+// Maps a filtered index relative to the active filtered index into a centered offset.
+function offsetOf(pos, activePos, count) {
+  if (count <= 1) return 0
+  let d = pos - activePos
+  const half = Math.floor(count / 2)
+  if (d > half) d -= count
+  if (d < -half) d += count
+  return d
+}
 
-export default function Carousel({ active, open, onSelect, onOpen, search }) {
-  const visibleLooks = filterBySearch(LOOKS, search || '')
+export default function Carousel({ active, open, onSelect, onOpen, search, onClearSearch }) {
+  const visibleLooks = useMemo(() => filterBySearch(LOOKS, search || ''), [search])
+  const visibleIndices = useMemo(() => visibleLooks.map((l) => LOOKS.indexOf(l)), [visibleLooks])
   const stage = useRef(null)
-  const figures = useRef([])
-  const words = useRef([])
-  const previous = useRef([])
+  const figures = useRef({})
+  const words = useRef({})
+  const previous = useRef({})
   const [width, setWidth] = useState(0)
 
   useEffect(() => {
@@ -24,21 +31,34 @@ export default function Carousel({ active, open, onSelect, onOpen, search }) {
   useLayoutEffect(() => {
     if (!width) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const duration = reduced ? 0 : 0.8
+    const duration = reduced ? 0 : 0.75
     const mobile = width < 768
     const gap = width * (mobile ? 0.42 : 0.19)
+    const count = visibleIndices.length
+    const activePos = Math.max(0, visibleIndices.indexOf(active))
 
-    figures.current.forEach((el, i) => {
-      const d = offsetOf(i, active)
+    if (count === 0) {
+      previous.current = {}
+      return
+    }
+
+    const activeSet = new Set(visibleIndices)
+    Object.keys(previous.current).forEach((k) => {
+      if (!activeSet.has(Number(k))) delete previous.current[k]
+    })
+
+    visibleIndices.forEach((origIdx, pos) => {
+      const el = figures.current[origIdx]
+      if (!el) return
+      const d = offsetOf(pos, activePos, count)
       const far = Math.abs(d)
       const tier = Math.min(far, 2)
       const hidden = far > 2
-      const last = previous.current[i]
-      // A figure wrapping from one end to the other enters from outside the stage
-      if (last !== undefined && Math.abs(d - last) > 2) {
+      const last = previous.current[origIdx]
+      if (last !== undefined && count > 3 && Math.abs(d - last) > 2) {
         gsap.set(el, { x: Math.sign(d) * gap * 3, autoAlpha: 0 })
       }
-      previous.current[i] = d
+      previous.current[origIdx] = d
       el.style.zIndex = hidden ? 0 : 10 - far
       gsap.to(el, {
         xPercent: -50,
@@ -51,44 +71,96 @@ export default function Carousel({ active, open, onSelect, onOpen, search }) {
         overwrite: true,
       })
     })
-    words.current.forEach((el, i) => {
-      gsap.to(el, { opacity: i === active && !open ? 0.16 : 0, scale: i === active ? 1 : 0.94, duration, overwrite: true })
+
+    visibleIndices.forEach((origIdx, pos) => {
+      const el = words.current[origIdx]
+      if (!el) return
+      const isCurrent = pos === activePos
+      gsap.to(el, {
+        opacity: isCurrent && !open ? 0.16 : 0,
+        scale: isCurrent ? 1 : 0.94,
+        duration,
+        overwrite: true,
+      })
     })
-  }, [active, open, width])
+  }, [active, open, width, visibleIndices])
 
   return (
     <div ref={stage} inert={open} className="absolute inset-x-0 top-0 bottom-44 md:bottom-24">
-      {visibleLooks.map((l, i) => (
-        <span
-          key={l.word}
-          ref={(el) => (words.current[i] = el)}
-          aria-hidden
-          style={{ color: l.colour, fontSize: `${Math.min(17, 110 / l.word.length)}vw` }}
-          className="pointer-events-none absolute inset-x-0 top-[18%] text-center font-wide leading-none whitespace-nowrap font-light opacity-0"
-        >
-          {l.word}
-        </span>
-      ))}
-      {visibleLooks.map((l, i) => {
-        const origIdx = LOOKS.indexOf(l)
-        return (
-          <button
-            key={l.word}
-            ref={(el) => (figures.current[i] = el)}
-            onClick={() => (origIdx === active ? onOpen() : onSelect(origIdx))}
-            aria-label={origIdx === active ? `Shop the ${l.word} look` : `Show ${l.word} look`}
-            style={{ height: `${l.height}%` }}
-            className="absolute bottom-[2%] left-1/2 origin-bottom"
-          >
-            {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#303C6C]/30 blur-md" />}
-            <img
-              src={l.model}
-              alt=""
-              draggable="false"
-              style={l.fadeTo && { maskImage: `linear-gradient(to bottom, #000 ${l.fadeFrom}%, transparent ${l.fadeTo}%)` }} className={`relative h-full w-auto max-w-none ${l.full ? '' : 'fade-bottom'}`} />
-          </button>
-        )
-      })}
+      {visibleLooks.length === 0 ? (
+        <div className="flex h-full flex-col items-center justify-center px-6 text-center text-[#303C6C]">
+          <p className="font-mono text-[10px] tracking-[0.26em] text-[#303C6C]/70">
+            LOOKBOOK // 0 MATCHES
+          </p>
+          <p className="mt-2 font-wide text-xl font-semibold md:text-2xl">
+            No looks match “{search.trim()}”.
+          </p>
+          <p className="mt-1 text-sm text-[#303C6C]/75">
+            Scroll below to see other drops or clear the search filter.
+          </p>
+          {onClearSearch && (
+            <button
+              type="button"
+              onClick={onClearSearch}
+              className="mt-5 rounded-full bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#303C6C]"
+            >
+              Show all looks
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          {visibleLooks.map((l) => {
+            const origIdx = LOOKS.indexOf(l)
+            return (
+              <span
+                key={`word-${l.word}`}
+                ref={(el) => {
+                  if (el) words.current[origIdx] = el
+                  else delete words.current[origIdx]
+                }}
+                aria-hidden
+                style={{ color: l.colour, fontSize: `${Math.min(17, 110 / l.word.length)}vw` }}
+                className="pointer-events-none absolute inset-x-0 top-[18%] text-center font-wide leading-none whitespace-nowrap font-light opacity-0"
+              >
+                {l.word}
+              </span>
+            )
+          })}
+          {visibleLooks.map((l) => {
+            const origIdx = LOOKS.indexOf(l)
+            return (
+              <button
+                key={`fig-${l.word}`}
+                type="button"
+                ref={(el) => {
+                  if (el) figures.current[origIdx] = el
+                  else delete figures.current[origIdx]
+                }}
+                onClick={() => (origIdx === active ? onOpen() : onSelect(origIdx))}
+                aria-label={origIdx === active ? `Shop the ${l.word} look` : `Show ${l.word} look`}
+                style={{ height: `${l.height}%` }}
+                className="absolute bottom-[2%] left-1/2 origin-bottom"
+              >
+                {l.full && (
+                  <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#303C6C]/30 blur-md" />
+                )}
+                <img
+                  src={l.model}
+                  alt=""
+                  draggable="false"
+                  style={
+                    l.fadeTo && {
+                      maskImage: `linear-gradient(to bottom, #000 ${l.fadeFrom}%, transparent ${l.fadeTo}%)`,
+                    }
+                  }
+                  className={`relative h-full w-auto max-w-none ${l.full ? '' : 'fade-bottom'}`}
+                />
+              </button>
+            )
+          })}
+        </>
+      )}
     </div>
   )
 }

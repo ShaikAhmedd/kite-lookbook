@@ -1,7 +1,8 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useAnimation, useMotionValue } from 'framer-motion'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { JACKETS } from './jackets.js'
 import { filterBySearch } from './search.js'
+import { formatRupees } from './catalog.js'
 import JacketProductPage from './JacketProductPage.jsx'
 
 export const useIsomorphicLayoutEffect =
@@ -30,139 +31,238 @@ export function useMediaQuery(
 }
 
 const glide = { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const pad = (n) => String(n).padStart(2, '0')
 
-const Carousel = memo(function Carousel({
-  handleClick,
-  controls,
+const JacketFace = memo(function JacketFace({
+  jacket,
+  index,
+  total,
+  baseAngle,
+  faceWidth,
+  radius,
   rotation,
   isCarouselActive,
   didDrag,
-  search,
+  onSelect,
 }) {
-  const isScreenSizeSm = useMediaQuery('(max-width: 640px)')
-  const cylinderWidth = isScreenSizeSm ? 1150 : 1900
-  const visibleJackets = filterBySearch(JACKETS, search || '')
-  const faceCount = visibleJackets.length
-  const step = 360 / Math.max(1, faceCount)
-  const snapAngle = (deg) => Math.round(deg / step) * step
-  const faceWidth = cylinderWidth / faceCount
-  const radius = cylinderWidth / (2 * Math.PI)
-  const pointerDown = useRef(null)
+  const transform = useTransform(
+    rotation,
+    (r) => `rotateY(${r + baseAngle}deg) translateZ(${radius}px)`
+  )
 
   return (
-    <div
-      className="absolute inset-0 flex items-center justify-center"
+    <motion.div
+      className="absolute top-0 flex h-full items-center justify-center p-2"
       style={{
-        perspective: '1000px',
-        transformStyle: 'preserve-3d',
+        left: `${-faceWidth / 2}px`,
+        width: `${faceWidth}px`,
+        transformOrigin: '50% 50%',
+        transform,
         willChange: 'transform',
       }}
     >
-      <motion.div
-        drag={isCarouselActive ? 'x' : false}
-        dragSnapToOrigin
-        dragTransition={{ bounceStiffness: 400, bounceDamping: 45 }}
-        className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
-        style={{
-          rotateY: rotation,
-          width: cylinderWidth,
-          transformStyle: 'preserve-3d',
-          willChange: 'transform',
+      <button
+        type="button"
+        onClick={() => {
+          if (isCarouselActive && !didDrag.current) onSelect(jacket)
         }}
-        onPointerDownCapture={(e) => {
-          didDrag.current = false
-          pointerDown.current = { x: e.clientX, y: e.clientY }
-        }}
-        onDragStart={() => {
-          controls.stop()
-          didDrag.current = false
-        }}
-        onDrag={(_, info) => {
-          if (!isCarouselActive) return
-          if (Math.abs(info.offset.x) > 6) didDrag.current = true
-          rotation.set(rotation.get() + info.delta.x * 0.22)
-        }}
-        onDragEnd={(_, info) => {
-          if (!isCarouselActive) return
-          const projected = rotation.get() + info.velocity.x * 0.12
-          let target = snapAngle(projected)
-          // A quick flick advances at least one jacket.
-          if (Math.abs(info.velocity.x) > 400 && target === snapAngle(rotation.get())) {
-            target += Math.sign(info.velocity.x) * step
-          }
-          controls.start({ rotateY: target, transition: glide })
-        }}
-        animate={controls}
+        className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E] text-left transition-colors hover:border-[#B4DFE5]/60"
+      >
+        <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
+          {pad(index + 1)} / {pad(total)}
+        </span>
+        <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
+          <img
+            src={jacket.image}
+            alt={jacket.name}
+            draggable="false"
+            className="jacket-img pointer-events-none h-full w-full object-contain"
+          />
+        </div>
+        <div className="flex w-full items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
+          <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
+            {jacket.name}
+          </span>
+          <span className="shrink-0 font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
+        </div>
+      </button>
+    </motion.div>
+  )
+})
+
+const Carousel = memo(function Carousel({
+  visibleJackets,
+  handleClick,
+  rotation,
+  animRef,
+  isCarouselActive,
+  didDrag,
+}) {
+  const isScreenSizeSm = useMediaQuery('(max-width: 640px)')
+  const cylinderWidth = isScreenSizeSm ? 1150 : 1900
+  const faceCount = visibleJackets.length
+  const step = 360 / Math.max(1, faceCount)
+  const snapAngle = (deg) => Math.round(deg / step) * step
+  const faceWidth = cylinderWidth / Math.max(1, faceCount)
+  const radius = cylinderWidth / (2 * Math.PI)
+  const dragState = useRef(null)
+
+  const handlePointerDown = (e) => {
+    if (!isCarouselActive) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    animRef.current?.stop()
+    didDrag.current = false
+    dragState.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      captured: false,
+    }
+  }
+
+  const handlePointerMove = (e) => {
+    const state = dragState.current
+    if (!state || state.pointerId !== e.pointerId) return
+    const totalDx = e.clientX - state.startX
+    const totalDy = e.clientY - state.startY
+    const dx = e.clientX - state.lastX
+
+    if (!state.captured && Math.hypot(totalDx, totalDy) > 6) {
+      didDrag.current = true
+      state.captured = true
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        // Ignore if pointer capture is unavailable.
+      }
+    }
+
+    if (didDrag.current) {
+      const now = performance.now()
+      const dt = Math.max(1, now - state.lastTime)
+      const instantVelocity = (dx / dt) * 1000
+      state.velocity = state.velocity * 0.4 + instantVelocity * 0.6
+      state.lastTime = now
+      rotation.set(rotation.get() + dx * 0.22)
+    }
+
+    state.lastX = e.clientX
+  }
+
+  const finishDrag = (e) => {
+    const state = dragState.current
+    if (!state || state.pointerId !== e.pointerId) return
+    dragState.current = null
+
+    if (state.captured) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      } catch {
+        // Ignore if already released.
+      }
+    }
+
+    if (!didDrag.current) return
+
+    const current = rotation.get()
+    const projected = current + state.velocity * 0.12
+    let target = snapAngle(projected)
+    if (Math.abs(state.velocity) > 380 && target === snapAngle(current)) {
+      target += Math.sign(state.velocity) * step
+    }
+    animRef.current?.stop()
+    animRef.current = animate(rotation, target, glide)
+  }
+
+  return (
+    <div
+      className="relative flex h-full w-full cursor-grab items-center justify-center select-none active:cursor-grabbing"
+      style={{
+        perspective: '1200px',
+        perspectiveOrigin: '50% 50%',
+        touchAction: 'pan-y',
+      }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+    >
+      {/* Fixed zero-width center pivot: never translates or shifts; only the cards revolve around it */}
+      <div
+        className="relative h-full w-0 shrink-0"
+        style={{ transformStyle: 'preserve-3d' }}
       >
         {visibleJackets.map((jacket, i) => (
-          <motion.div
-            key={`key-${jacket.id}-${i}`}
-            className="absolute flex h-full origin-center items-center justify-center p-2"
-            style={{
-              width: `${faceWidth}px`,
-              transform: `rotateY(${i * step}deg) translateZ(${radius}px)`,
-            }}
-            onClick={(e) => {
-              if (!isCarouselActive) return
-              const wasDrag = didDrag.current ||
-                (pointerDown.current &&
-                  Math.hypot(e.clientX - pointerDown.current.x, e.clientY - pointerDown.current.y) > 6)
-              didDrag.current = false
-              if (!wasDrag) handleClick(jacket, i)
-            }}
-          >
-            <motion.div
-              layoutId={`jacket-card-${jacket.id}`}
-              className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E]"
-            >
-              <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
-                {pad(i + 1)} / {pad(visibleJackets.length)}
-              </span>
-              <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
-                <motion.img
-                  layoutId={`jacket-img-${jacket.id}`}
-                  src={jacket.image}
-                  alt={jacket.name}
-                  draggable="false"
-                  className="jacket-img pointer-events-none h-full w-full object-contain"
-                  layout="position"
-                  initial={false}
-                />
-              </div>
-              <div className="flex items-center justify-between border-t border-[#FBE8A6]/15 px-3 py-2.5">
-                <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
-                  {jacket.name}
-                </span>
-                <span className="font-mono text-[9px] text-[#D2FDFF]">{rupees(jacket.price)}</span>
-              </div>
-            </motion.div>
-          </motion.div>
+          <JacketFace
+            key={jacket.id}
+            jacket={jacket}
+            index={i}
+            total={faceCount}
+            baseAngle={i * step}
+            faceWidth={faceWidth}
+            radius={radius}
+            rotation={rotation}
+            isCarouselActive={isCarouselActive}
+            didDrag={didDrag}
+            onSelect={handleClick}
+          />
         ))}
-      </motion.div>
+      </div>
     </div>
   )
 })
 
-export default function JacketCarousel({ bag, onAdd, search }) {
+export default function JacketCarousel({
+  bagQtyByKey,
+  onAdd,
+  search,
+  onClearSearch,
+  requestedJacket,
+  onClearRequestedJacket,
+}) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
   const didDrag = useRef(false)
-  const controls = useAnimation()
+  const animRef = useRef(null)
   const rotation = useMotionValue(0)
   const isCarouselActive = !active
 
+  const visibleJackets = useMemo(() => filterBySearch(JACKETS, search || ''), [search])
+  const useCylinder = visibleJackets.length >= 3
+  const step = 360 / Math.max(1, visibleJackets.length)
+  const snapAngle = (deg) => Math.round(deg / step) * step
+  const activeIndex = active ? JACKETS.findIndex((j) => j.id === active.id) : -1
+
+  useEffect(() => {
+    animRef.current?.stop()
+    rotation.set(0)
+  }, [search, rotation])
+
+  useEffect(() => () => animRef.current?.stop(), [])
+
+  useEffect(() => {
+    if (requestedJacket) {
+      animRef.current?.stop()
+      setActive(requestedJacket)
+      onClearRequestedJacket?.()
+    }
+  }, [requestedJacket, onClearRequestedJacket])
+
   const handleClick = (jacket) => {
-    controls.stop()
+    animRef.current?.stop()
     setActive(jacket)
   }
 
   const handleClose = () => setActive(null)
 
   const spin = (dir) => {
+    if (!useCylinder) return
     const target = snapAngle(rotation.get()) + dir * step
-    controls.start({ rotateY: target, transition: glide })
+    animRef.current?.stop()
+    animRef.current = animate(rotation, target, glide)
   }
 
   useEffect(() => {
@@ -180,13 +280,9 @@ export default function JacketCarousel({ bag, onAdd, search }) {
     }
   }, [active])
 
-  const visibleJackets = filterBySearch(JACKETS, search || '')
-  const step = 360 / Math.max(1, visibleJackets.length)
-  const snapAngle = (deg) => Math.round(deg / step) * step
-  const activeIndex = active ? visibleJackets.findIndex((j) => j.id === active.id) : -1
-
   return (
     <section
+      id="jackets"
       aria-label="Jacket carousel"
       className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]"
     >
@@ -205,43 +301,95 @@ export default function JacketCarousel({ bag, onAdd, search }) {
           </h2>
         </div>
         <div className="flex items-center gap-3">
-          <p className="hidden font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5] md:block">
-            DRAG TO SPIN · CLICK TO INSPECT
-          </p>
-          <button
-            type="button"
-            aria-label="Previous jacket"
-            onClick={() => spin(-1)}
-            className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            aria-label="Next jacket"
-            onClick={() => spin(1)}
-            className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
-          >
-            ›
-          </button>
+          {useCylinder && (
+            <>
+              <p className="hidden font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5] md:block">
+                DRAG TO SPIN · CLICK TO INSPECT
+              </p>
+              <button
+                type="button"
+                aria-label="Previous jacket"
+                onClick={() => spin(1)}
+                className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Next jacket"
+                onClick={() => spin(-1)}
+                className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
+              >
+                ›
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="relative flex min-h-[500px] flex-1 items-stretch overflow-hidden">
-        <Carousel
-          handleClick={handleClick}
-          controls={controls}
-          rotation={rotation}
-          isCarouselActive={isCarouselActive}
-          didDrag={didDrag}
-          search={search}
-        />
+      <div className="relative flex min-h-[500px] flex-1 items-center justify-center overflow-hidden px-5 py-8">
+        {visibleJackets.length === 0 ? (
+          <div className="relative z-10 max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">OUTERWEAR // 0 MATCHES</p>
+            <p className="mt-2 font-wide text-lg font-semibold uppercase">No jackets match “{search.trim()}”</p>
+            <p className="mt-1 text-xs text-[#B4DFE5]">Try “bomber”, “parka”, “puffer”, or “denim”.</p>
+            {onClearSearch && (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                className="mt-5 bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#1C2444]"
+              >
+                Show all jackets
+              </button>
+            )}
+          </div>
+        ) : useCylinder ? (
+          <div className="absolute inset-0">
+            <Carousel
+              visibleJackets={visibleJackets}
+              handleClick={handleClick}
+              rotation={rotation}
+              animRef={animRef}
+              isCarouselActive={isCarouselActive}
+              didDrag={didDrag}
+            />
+          </div>
+        ) : (
+          <div className="relative z-10 flex w-full max-w-3xl flex-wrap items-center justify-center gap-6">
+            {visibleJackets.map((jacket, i) => (
+              <button
+                key={jacket.id}
+                type="button"
+                onClick={() => handleClick(jacket)}
+                className="jacket-card relative flex h-[380px] w-[260px] flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/20 bg-[#3B487E] text-left transition-transform hover:-translate-y-1"
+              >
+                <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
+                  {pad(i + 1)} / {pad(visibleJackets.length)}
+                </span>
+                <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
+                  <img
+                    src={jacket.image}
+                    alt={jacket.name}
+                    draggable="false"
+                    className="jacket-img h-full w-full object-contain"
+                  />
+                </div>
+                <div className="flex items-center justify-between border-t border-[#FBE8A6]/15 px-3 py-2.5">
+                  <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
+                    {jacket.name}
+                  </span>
+                  <span className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-3 md:px-10">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-          <span>360° VIEW // {pad(visibleJackets.length)} OUTERWEAR PIECES</span>
-          <span className="text-[#B4DFE5]">DRAG / TAP A LAYER ↗</span>
+          <span>{useCylinder ? '360° VIEW' : 'FILTERED VIEW'} // {pad(visibleJackets.length)} OUTERWEAR PIECES</span>
+          <span className="text-[#B4DFE5]">CLICK A LAYER FOR DETAILS ↗</span>
         </div>
       </div>
 
@@ -250,7 +398,7 @@ export default function JacketCarousel({ bag, onAdd, search }) {
           <JacketProductPage
             jacket={active}
             index={activeIndex}
-            bag={bag}
+            bagQtyByKey={bagQtyByKey}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}

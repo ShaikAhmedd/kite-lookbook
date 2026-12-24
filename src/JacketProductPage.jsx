@@ -1,14 +1,13 @@
 import { motion } from 'framer-motion'
 import { JACKETS } from './jackets.js'
+import { formatRupees, jacketKey, jacketToCartEntry } from './catalog.js'
 
-const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const pad = (n) => String(n).padStart(2, '0')
-const keyOf = (jacket) => `jacket-${jacket.id}`
 
 export default function JacketProductPage({
   jacket,
   index,
-  bag,
+  bagQtyByKey,
   sizeChoice,
   onSize,
   onAdd,
@@ -16,6 +15,7 @@ export default function JacketProductPage({
   onClose,
 }) {
   const selected = sizeChoice[jacket.id] ?? jacket.sizes[2]
+  const qtyInBag = bagQtyByKey[jacketKey(jacket)] ?? 0
   const others = JACKETS.filter((j) => j.id !== jacket.id).slice(0, 3)
 
   return (
@@ -89,7 +89,7 @@ export default function JacketProductPage({
             <h1 className="mt-2 font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
               {jacket.name}
             </h1>
-            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{rupees(jacket.price)}</p>
+            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{formatRupees(jacket.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
@@ -100,7 +100,7 @@ export default function JacketProductPage({
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-                SELECT SIZE (UK)
+                SELECT SIZE
               </span>
               <span className="font-mono text-[10px] text-[#B4DFE5]">
                 TRUE TO SIZE · RELAXED FIT
@@ -128,16 +128,20 @@ export default function JacketProductPage({
 
           <button
             type="button"
-            onClick={() => onAdd([keyOf(jacket)])}
+            onClick={() => onAdd(jacketToCartEntry(jacket, selected))}
             className="flex w-full items-center justify-between border-2 border-[#303C6C]/40 bg-[#F4976C] px-6 py-4 font-wide text-xs font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
           >
-            <span>{bag.has(keyOf(jacket)) ? 'Added to Bag ✓' : 'Add to Bag 🛒'}</span>
-            <span className="font-mono">{rupees(jacket.price)}</span>
+            <span>
+              {qtyInBag > 0
+                ? `In Bag (${qtyInBag}) · Add ${selected}`
+                : `Add ${selected} to Bag 🛒`}
+            </span>
+            <span className="font-mono">{formatRupees(jacket.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
             {[
-              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual UK size for an easy layered fit, or size down for a closer cut.'],
+              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual size for an easy layered fit, or size down for a closer cut.'],
               ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
               ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
             ].map(([title, body]) => (
@@ -169,7 +173,7 @@ export default function JacketProductPage({
                   <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
                     {j.name}
                   </p>
-                  <p className="font-mono text-[9px] text-[#D2FDFF]">{rupees(j.price)}</p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(j.price)}</p>
                 </button>
               ))}
             </div>

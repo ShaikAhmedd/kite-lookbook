@@ -1,43 +1,205 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from './Navbar.jsx'
 import Carousel from './Carousel.jsx'
 import ShopView from './ShopView.jsx'
 import ShoeRack from './ShoeRack.jsx'
 import JacketCarousel from './JacketCarousel.jsx'
 import Superpowers from './Superpowers.jsx'
+import CartDrawer from './CartDrawer.jsx'
 import { LOOKS } from './looks.js'
 import { filterBySearch } from './search.js'
 
+const STORAGE_KEY = 'kite-lookbook-bag'
 const COUNT = LOOKS.length
 const pad = (n) => String(n).padStart(2, '0')
+
+function loadInitialCart() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (item) =>
+        item &&
+        typeof item.cartId === 'string' &&
+        typeof item.name === 'string' &&
+        typeof item.price === 'number' &&
+        typeof item.qty === 'number' &&
+        item.qty > 0
+    )
+  } catch {
+    return []
+  }
+}
 
 export default function App() {
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [bag, setBag] = useState(() => new Set())
+  const [cart, setCart] = useState(loadInitialCart)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [requestedShoe, setRequestedShoe] = useState(null)
+  const [requestedJacket, setRequestedJacket] = useState(null)
+  const [requestedSuperpower, setRequestedSuperpower] = useState(null)
+  const toastTimer = useRef(null)
+
+  const visibleLooks = useMemo(() => filterBySearch(LOOKS, search), [search])
+  const visibleLookIndices = useMemo(
+    () => visibleLooks.map((l) => LOOKS.indexOf(l)),
+    [visibleLooks]
+  )
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
+    } catch {
+      // Ignore storage quota or private-browsing errors.
+    }
+  }, [cart])
+
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  // Keep the active hero look in sync with the current search filter.
+  useEffect(() => {
+    if (visibleLookIndices.length === 0) return
+    if (!visibleLookIndices.includes(active)) {
+      setActive(visibleLookIndices[0])
+      setOpen(false)
+    }
+  }, [visibleLookIndices, active])
+
+  const bagCount = useMemo(() => cart.reduce((sum, item) => sum + item.qty, 0), [cart])
+  const bagQtyByKey = useMemo(() => {
+    const map = {}
+    for (const item of cart) {
+      map[item.baseKey] = (map[item.baseKey] ?? 0) + item.qty
+    }
+    return map
+  }, [cart])
+
   const look = LOOKS[active]
+  const hasVisibleLook = visibleLookIndices.length > 0
+
+  const stepActive = useCallback(
+    (delta) => {
+      if (visibleLookIndices.length === 0) return
+      const pos = visibleLookIndices.indexOf(active)
+      const currentPos = pos === -1 ? 0 : pos
+      const nextPos = (currentPos + delta + visibleLookIndices.length) % visibleLookIndices.length
+      setActive(visibleLookIndices[nextPos])
+    },
+    [active, visibleLookIndices]
+  )
+
   const go = (i) => setActive((i + COUNT) % COUNT)
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false)
-      if (open || e.target.tagName === 'INPUT') return
-      if (e.key === 'ArrowLeft') setActive((a) => (a + COUNT - 1) % COUNT)
-      if (e.key === 'ArrowRight') setActive((a) => (a + 1) % COUNT)
+      if (e.key === 'Escape') {
+        if (cartOpen) return
+        setOpen(false)
+      }
+      if (open || cartOpen || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+      if (e.key === 'ArrowLeft') stepActive(-1)
+      if (e.key === 'ArrowRight') stepActive(1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, cartOpen, stepActive])
 
-  const add = (keys) => setBag((old) => new Set([...old, ...keys]))
+  const showToast = useCallback((message) => {
+    clearTimeout(toastTimer.current)
+    setToast({ id: Date.now(), message })
+    toastTimer.current = setTimeout(() => setToast(null), 2800)
+  }, [])
+
+  const addToCart = useCallback(
+    (entriesOrEntry) => {
+      const entries = (Array.isArray(entriesOrEntry) ? entriesOrEntry : [entriesOrEntry]).filter(Boolean)
+      if (entries.length === 0) return
+
+      setCart((old) => {
+        const next = [...old]
+        for (const entry of entries) {
+          const idx = next.findIndex((item) => item.cartId === entry.cartId)
+          if (idx >= 0) {
+            next[idx] = { ...next[idx], qty: next[idx].qty + (entry.qty || 1) }
+          } else {
+            next.push({ ...entry, qty: entry.qty || 1 })
+          }
+        }
+        return next
+      })
+
+      if (entries.length === 1) {
+        const e = entries[0]
+        showToast(`Added ${e.name}${e.size ? ` (${e.size})` : ''}`)
+      } else {
+        showToast(`Added ${entries.length} pieces to bag`)
+      }
+    },
+    [showToast]
+  )
+
+  const updateQty = useCallback((cartId, delta) => {
+    setCart((old) =>
+      old
+        .map((item) => (item.cartId === cartId ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
+    )
+  }, [])
+
+  const removeItem = useCallback((cartId) => {
+    setCart((old) => old.filter((item) => item.cartId !== cartId))
+  }, [])
+
+  const clearBag = useCallback(() => setCart([]), [])
+
+  const handleSelectSearchResult = useCallback((result) => {
+    const scrollTo = (id) => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    if (result.type === 'look-item') {
+      setActive(result.lookIndex)
+      setOpen(true)
+      scrollTo('looks')
+    } else if (result.type === 'shoe') {
+      setRequestedShoe(result.shoe)
+      scrollTo('shoes')
+    } else if (result.type === 'jacket') {
+      setRequestedJacket(result.jacket)
+      scrollTo('jackets')
+    } else if (result.type === 'superpower') {
+      setRequestedSuperpower(result.item)
+      scrollTo('superpowers')
+    }
+  }, [])
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-[#FBE8A6] text-[#303C6C]">
-      <section className="flex h-dvh min-h-[560px] flex-col overflow-hidden">
-        <Navbar bagCount={bag.size} search={search} onSearchChange={setSearch} onAddToCart={() => add(look.items.map((_, i) => `${active}-${i}`))} />
+      <section id="looks" className="flex h-dvh min-h-[560px] flex-col overflow-hidden">
+        <Navbar
+          bagCount={bagCount}
+          bagQtyByKey={bagQtyByKey}
+          search={search}
+          onSearchChange={setSearch}
+          onOpenCart={() => setCartOpen(true)}
+          onSelectSearchResult={handleSelectSearchResult}
+          onQuickAdd={addToCart}
+        />
         <main className="relative flex-1 overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#FFF6DA,#D2FDFF)]">
-          <Carousel active={active} open={open} onSelect={go} onOpen={() => setOpen(true)} search={search} />
+          <Carousel
+            active={active}
+            open={open}
+            onSelect={go}
+            onOpen={() => setOpen(true)}
+            search={search}
+            onClearSearch={() => setSearch('')}
+          />
 
           <div
             inert={open}
@@ -45,41 +207,153 @@ export default function App() {
           >
             <div>
               <p className="font-mono text-[10px] tracking-[0.25em] text-[#303C6C]">
-                WINTER DROP · LOOK {pad(active + 1)} / {pad(COUNT)}
+                {hasVisibleLook
+                  ? `WINTER DROP · LOOK ${pad(active + 1)} / ${pad(COUNT)}${search.trim() ? ` · ${visibleLookIndices.length} MATCHING` : ''}`
+                  : `SEARCH · 0 LOOKS MATCH “${search.trim().toUpperCase()}”`}
               </p>
-              <h1 className="font-wide text-xl font-light md:text-3xl">Six looks, one floor.</h1>
+              <h1 className="font-wide text-xl font-light md:text-3xl">
+                {hasVisibleLook ? (search.trim() ? look.word : 'Six looks, one floor.') : 'No matching looks.'}
+              </h1>
             </div>
 
-            <div className="flex items-center justify-center gap-2">
-              <button aria-label="Previous look" className="px-2 text-2xl" onClick={() => go(active - 1)}>‹</button>
-              {LOOKS.map((l, i) => (
+            {hasVisibleLook ? (
+              <div className="flex items-center justify-center gap-2">
                 <button
-                  key={l.word}
-                  aria-label={`Show ${l.word} look`}
-                  aria-current={i === active}
-                  onClick={() => go(i)}
-                  className={`h-12 w-10 overflow-hidden rounded-md border ${i === active ? 'border-[#F4976C] bg-[#FFF6DA]' : 'border-transparent opacity-60'}`}
+                  type="button"
+                  aria-label="Previous look"
+                  className="px-2 text-2xl disabled:opacity-30"
+                  disabled={visibleLookIndices.length <= 1}
+                  onClick={() => stepActive(-1)}
                 >
-                  <img src={l.model} alt="" className="h-full w-full object-contain" />
+                  ‹
                 </button>
-              ))}
-              <button aria-label="Next look" className="px-2 text-2xl" onClick={() => go(active + 1)}>›</button>
-            </div>
+                {visibleLookIndices.map((origIdx) => {
+                  const l = LOOKS[origIdx]
+                  return (
+                    <button
+                      type="button"
+                      key={l.word}
+                      aria-label={`Show ${l.word} look`}
+                      aria-current={origIdx === active}
+                      onClick={() => go(origIdx)}
+                      className={`h-12 w-10 overflow-hidden rounded-md border ${origIdx === active ? 'border-[#F4976C] bg-[#FFF6DA]' : 'border-transparent opacity-60'}`}
+                    >
+                      <img src={l.model} alt="" className="h-full w-full object-contain" />
+                    </button>
+                  )
+                })}
+                <button
+                  type="button"
+                  aria-label="Next look"
+                  className="px-2 text-2xl disabled:opacity-30"
+                  disabled={visibleLookIndices.length <= 1}
+                  onClick={() => stepActive(1)}
+                >
+                  ›
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="rounded-full border border-[#303C6C]/30 bg-[#FFF6DA] px-4 py-2 font-mono text-[10px] tracking-[0.2em] uppercase hover:border-[#F4976C]"
+                >
+                  Clear search
+                </button>
+              </div>
+            )}
 
-            <button
-              onClick={() => setOpen(true)}
-              className="justify-self-center rounded-full bg-[#F4976C] px-6 py-3 font-wide text-[11px] font-semibold tracking-wider text-[#303C6C] md:justify-self-end"
-            >
-              SHOP THIS LOOK <span className="ml-2 font-mono font-normal text-[#303C6C]/80">{look.items.length} {look.items.length > 1 ? 'pieces' : 'piece'}</span>
-            </button>
+            {hasVisibleLook ? (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="justify-self-center rounded-full bg-[#F4976C] px-6 py-3 font-wide text-[11px] font-semibold tracking-wider text-[#303C6C] md:justify-self-end"
+              >
+                SHOP THIS LOOK{' '}
+                <span className="ml-2 font-mono font-normal text-[#303C6C]/80">
+                  {look.items.length} {look.items.length > 1 ? 'pieces' : 'piece'}
+                </span>
+              </button>
+            ) : (
+              <span className="hidden md:block" />
+            )}
           </div>
 
-          <ShopView look={look} index={active} open={open} bag={bag} onAdd={add} onClose={() => setOpen(false)} />
+          <ShopView
+            look={look}
+            index={active}
+            open={open}
+            bagQtyByKey={bagQtyByKey}
+            onAdd={addToCart}
+            onOpenCart={() => setCartOpen(true)}
+            onClose={() => setOpen(false)}
+          />
         </main>
       </section>
-      <ShoeRack bag={bag} onAdd={add} search={search} />
-      <JacketCarousel bag={bag} onAdd={add} search={search} />
-      <Superpowers bag={bag} onAdd={add} search={search} />
+
+      <ShoeRack
+        bagQtyByKey={bagQtyByKey}
+        onAdd={addToCart}
+        search={search}
+        onClearSearch={() => setSearch('')}
+        requestedShoe={requestedShoe}
+        onClearRequestedShoe={() => setRequestedShoe(null)}
+      />
+
+      <JacketCarousel
+        bagQtyByKey={bagQtyByKey}
+        onAdd={addToCart}
+        search={search}
+        onClearSearch={() => setSearch('')}
+        requestedJacket={requestedJacket}
+        onClearRequestedJacket={() => setRequestedJacket(null)}
+      />
+
+      <Superpowers
+        bagQtyByKey={bagQtyByKey}
+        onAdd={addToCart}
+        search={search}
+        onClearSearch={() => setSearch('')}
+        requestedSuperpower={requestedSuperpower}
+        onClearRequestedSuperpower={() => setRequestedSuperpower(null)}
+      />
+
+      <CartDrawer
+        open={cartOpen}
+        items={cart}
+        onClose={() => setCartOpen(false)}
+        onUpdateQty={updateQty}
+        onRemove={removeItem}
+        onClear={clearBag}
+      />
+
+      <AnimatePresence>
+        {toast && !cartOpen && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.22 }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 left-1/2 z-[60] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl"
+          >
+            <span className="truncate font-mono text-[11px]">{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setToast(null)
+                setCartOpen(true)
+              }}
+              className="shrink-0 rounded-full bg-[#F4976C] px-3 py-1 font-wide text-[9px] font-semibold tracking-wider uppercase text-[#1C2444]"
+            >
+              View Bag
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -95,11 +95,11 @@ export default function ShoeRack({ bag, onAdd }) {
   })
 
   return (
-    <section ref={root} aria-label="Shoe rack" className="relative flex min-h-[max(100dvh,780px)] flex-col overflow-hidden bg-[#150D1D] text-[#F5E6CC]">
+    <section ref={root} aria-label="Shoe rack" className="relative flex min-h-[max(100dvh,780px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]">
       <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[24%] select-none text-center">KICKS</div>
 
-      <div aria-hidden className="relative z-20 flex overflow-hidden border-b-2 border-[#0E0814] bg-[#FCCD04] py-1.5 text-[#0E0814]">
+      <div aria-hidden className="relative z-20 flex overflow-hidden border-b-2 border-[#1C2444] bg-[#FBE8A6] py-1.5 text-[#1C2444]">
         <div className="rack-marquee flex w-max font-mono text-[10px] font-bold tracking-[0.22em] whitespace-nowrap">
           <span>{TICKER.repeat(2)}</span>
           <span>{TICKER.repeat(2)}</span>
@@ -108,12 +108,12 @@ export default function ShoeRack({ bag, onAdd }) {
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#17E9E0]">KITE // FOOTWEAR ARCHIVE · {pad(SHOES.length)} PAIRS</p>
-          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">The kick rack<span className="text-[#17E9E0]">.</span></h2>
+          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">KITE // FOOTWEAR ARCHIVE · {pad(SHOES.length)} PAIRS</p>
+          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">The kick rack<span className="text-[#B4DFE5]">.</span></h2>
         </div>
         <div className="flex items-center gap-4">
           <span className="rack-sticker hidden font-wide text-[10px] font-semibold tracking-wider uppercase sm:inline-block">New Drop</span>
-          <p className="font-mono text-[10px] tracking-[0.18em] text-[#F5E6CC]/60">HOVER TO INSPECT · CLICK FOR DETAILS</p>
+          <p className="font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5]">HOVER TO INSPECT · CLICK FOR DETAILS</p>
         </div>
       </div>
 
@@ -160,7 +160,7 @@ export default function ShoeRack({ bag, onAdd }) {
                 {shelf.map((item, col) => (
                   <div key={item.id} className="rack-plaque flex items-center justify-between gap-2 px-2 py-1.5 font-mono text-[9px] tracking-[0.16em] uppercase">
                     <span className="truncate">{item.brand}</span>
-                    <span className="text-[#17E9E0]">{pad(row * cols + col + 1)}</span>
+                    <span className="text-[#B4DFE5]">{pad(row * cols + col + 1)}</span>
                   </div>
                 ))}
               </div>
@@ -172,21 +172,21 @@ export default function ShoeRack({ bag, onAdd }) {
       <div
         onPointerEnter={cancelLeave}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
-        className="relative z-30 border-t-2 border-[#17E9E0] bg-[#0E0814] px-5 py-4 md:px-10"
+        className="relative z-30 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-4 md:px-10"
       >
         <div key={shoe?.id ?? 'idle'} className="rack-detail mx-auto grid max-w-[1320px] gap-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
           {shoe ? (
             <>
               <div className="min-w-0">
-                <p className="font-mono text-[10px] tracking-[0.24em] text-[#17E9E0]">
+                <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
                   {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(SHOES.length)}
                 </p>
                 <h3 className="font-wide text-xl font-semibold tracking-tight uppercase md:text-2xl">{shoe.name}</h3>
-                <p className="mt-1 max-w-xl text-xs text-[#F5E6CC]/60">{shoe.note}</p>
+                <p className="mt-1 max-w-xl text-xs text-[#B4DFE5]">{shoe.note}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] tracking-[0.2em] text-[#F5E6CC]/60">UK</span>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">UK</span>
                 {shoe.sizes.map((s) => {
                   const selected = sizeChoice[shoe.id] ?? shoe.sizes[2]
                   return (
@@ -196,7 +196,7 @@ export default function ShoeRack({ bag, onAdd }) {
                       aria-label={`UK size ${s}`}
                       aria-pressed={selected === s}
                       onClick={() => setSizeChoice((old) => ({ ...old, [shoe.id]: s }))}
-                      className={`h-9 w-9 border-2 font-mono text-xs font-bold transition-colors ${selected === s ? 'border-[#17E9E0] bg-[#A64AC9] text-[#F5E6CC]' : 'border-[#F5E6CC]/25 bg-[#F5E6CC]/5 text-[#F5E6CC] hover:border-[#17E9E0]'}`}
+                      className={`h-9 w-9 border-2 font-mono text-xs font-bold transition-colors ${selected === s ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]' : 'border-[#FBE8A6]/25 bg-[#FBE8A6]/5 text-[#FBE8A6] hover:border-[#B4DFE5]'}`}
                     >
                       {s}
                     </button>
@@ -205,21 +205,21 @@ export default function ShoeRack({ bag, onAdd }) {
               </div>
 
               <div className="flex items-center justify-between gap-4 md:justify-end">
-                <span className="font-wide text-xl font-semibold md:text-2xl">{rupees(shoe.price)}</span>
+                <span className="font-wide text-xl font-semibold text-[#D2FDFF] md:text-2xl">{rupees(shoe.price)}</span>
                 <button
                   type="button"
                   onClick={() => onAdd([keyOf(shoe)])}
-                  className="border-2 border-[#F5E6CC]/40 bg-[#A64AC9] px-5 py-3 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#F5E6CC] shadow-[3px_3px_0_#FFB48F] transition-transform hover:-translate-y-0.5"
+                  className="border-2 border-[#303C6C]/40 bg-[#F4976C] px-5 py-3 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[3px_3px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
                 >
-                  {bag.has(keyOf(shoe)) ? 'In Bag ✓' : 'Add to Bag ↗'}
+                  {bag.has(keyOf(shoe)) ? 'In Bag ✓' : 'Add to Bag 🛒'}
                 </button>
               </div>
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[10px] tracking-[0.24em] text-[#17E9E0]">SHOE RACK // {pad(SHOES.length)} PAIRS</p>
+              <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">SHOE RACK // {pad(SHOES.length)} PAIRS</p>
               <p className="font-wide text-sm font-semibold tracking-tight uppercase md:text-base">
-                Hover to inspect · click a pair for the full product page <span className="text-[#17E9E0]">↗</span>
+                Hover to inspect · click a pair for the full product page <span className="text-[#B4DFE5]">↗</span>
               </p>
             </div>
           )}

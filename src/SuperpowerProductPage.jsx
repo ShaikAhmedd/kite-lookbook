@@ -1,0 +1,181 @@
+import { motion } from 'framer-motion'
+import { SUPERPOWERS } from './superpowers.js'
+
+const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
+const pad = (n) => String(n).padStart(2, '0')
+const keyOf = (item) => `superpower-${item.id}`
+
+export default function SuperpowerProductPage({
+  item,
+  index,
+  bag,
+  sizeChoice,
+  onSize,
+  onAdd,
+  onSelect,
+  onClose,
+}) {
+  const selected = sizeChoice[item.id] ?? item.sizes[2]
+  const others = SUPERPOWERS.filter((p) => p.id !== item.id).slice(0, 3)
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${item.name} product page`}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 24 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#1C2444] text-[#FBE8A6]"
+    >
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#FBE8A6]/15 bg-[#1C2444]/95 px-5 py-4 backdrop-blur md:px-12">
+        <button
+          type="button"
+          onClick={onClose}
+          className="font-mono text-[10px] tracking-[0.22em] uppercase transition-colors hover:text-[#B4DFE5]"
+        >
+          ← Back to superpowers
+        </button>
+        <p className="hidden font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5] md:block">
+          KITE / SUPERPOWERS / {item.name.toUpperCase()}
+        </p>
+        <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
+          {pad(index + 1)} / {pad(SUPERPOWERS.length)}
+        </span>
+      </div>
+
+      <div className="mx-auto grid max-w-[1400px] gap-8 px-5 py-8 md:grid-cols-[1.1fr_1fr] md:gap-14 md:px-12 md:py-12">
+        <div className="md:sticky md:top-24 md:self-start">
+          <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#435292] p-8 md:min-h-[620px]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(244,151,108,0.12),transparent_60%)]"
+            />
+            <span className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
+              DROP 04 · SUPERPOWERS
+            </span>
+            <img
+              key={item.id}
+              src={item.image}
+              alt={item.name}
+              className="relative max-h-[68vh] w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)]"
+            />
+          </div>
+
+          <div className="mt-3 grid grid-cols-5 gap-2">
+            {SUPERPOWERS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-label={`View ${p.name}`}
+                aria-current={p.id === item.id}
+                onClick={() => onSelect(p)}
+                className={`flex aspect-square items-center justify-center border bg-[#3B487E] p-1 transition-colors ${
+                  p.id === item.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
+                }`}
+              >
+                <img src={p.image} alt="" className="h-full w-full object-contain" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">
+              KITE STUDIO · {item.tag.toUpperCase()}
+            </p>
+            <h1 className="mt-2 font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
+              {item.name}
+            </h1>
+            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{rupees(item.price)}</p>
+            <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
+              INCLUSIVE OF ALL TAXES
+            </p>
+          </div>
+
+          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{item.note}</p>
+
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
+                SELECT SIZE (UK)
+              </span>
+              <span className="font-mono text-[10px] text-[#B4DFE5]">
+                TRUE TO SIZE · RELAXED FIT
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {item.sizes.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-label={`Size ${s}`}
+                  aria-pressed={selected === s}
+                  onClick={() => onSize(item.id, s)}
+                  className={`h-11 w-11 border-2 font-mono text-xs font-bold transition-colors ${
+                    selected === s
+                      ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]'
+                      : 'border-[#FBE8A6]/25 bg-[#FBE8A6]/5 text-[#FBE8A6] hover:border-[#B4DFE5]'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onAdd([keyOf(item)])}
+            className="flex w-full items-center justify-between border-2 border-[#303C6C]/40 bg-[#F4976C] px-6 py-4 font-wide text-xs font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
+          >
+            <span>{bag.has(keyOf(item)) ? 'Added to Bag ✓' : 'Add to Bag 🛒'}</span>
+            <span className="font-mono">{rupees(item.price)}</span>
+          </button>
+
+          <div className="border-t border-[#FBE8A6]/15">
+            {[
+              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual UK size for an easy layered fit, or size down for a closer cut.'],
+              ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
+              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
+            ].map(([title, body]) => (
+              <details key={title} className="group border-b border-[#FBE8A6]/15 py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase">
+                  {title}
+                  <span className="text-[#B4DFE5] transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 pr-6 text-xs leading-relaxed text-[#B4DFE5]">{body}</p>
+              </details>
+            ))}
+          </div>
+
+          <div className="border-t border-[#FBE8A6]/15 pt-5">
+            <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
+              MORE FROM SUPERPOWERS
+            </p>
+            <div className="grid grid-cols-3 gap-3">
+              {others.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onSelect(p)}
+                  className="group border border-[#FBE8A6]/15 bg-[#3B487E] p-2 text-left transition-colors hover:border-[#B4DFE5]"
+                >
+                  <div className="flex aspect-square items-center justify-center">
+                    <img src={p.image} alt={p.name} className="h-full w-full object-contain" />
+                  </div>
+                  <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
+                    {p.name}
+                  </p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{rupees(p.price)}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}

@@ -61,7 +61,7 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
   return (
     <div inert={!open} className={`absolute inset-0 z-40 overflow-hidden ${open ? '' : 'pointer-events-none'}`}>
       <div className="absolute inset-x-0 top-0 bottom-[52%] flex items-center justify-center p-3 md:right-[360px] md:bottom-0 md:p-6 [container-type:size]">
-        <div ref={card} className="invisible relative aspect-[3/4] w-[min(100cqw,75cqh)] overflow-hidden rounded-2xl bg-[#FCF7EC] shadow-2xl">
+        <div ref={card} className="invisible relative aspect-[3/4] w-[min(100cqw,75cqh)] overflow-hidden rounded-2xl bg-[#FFF6DA] shadow-2xl">
           <div ref={zoom} className="absolute inset-0 origin-top-left">
             <img src={look.shot} alt={`${look.word} outfit`} className="h-full w-full object-contain" />
             {look.items.map((item, i) => (
@@ -71,12 +71,12 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
                     {...hoverProps(i)}
                     onClick={() => toggle(i)}
                     aria-label={item.name}
-                    className={`absolute -top-3.5 -left-3.5 h-7 w-7 rounded-full border-2 border-[#F5E6CC] font-mono text-xs text-[#F5E6CC] shadow-lg ${focus === i ? 'bg-[#A64AC9]' : 'bg-[#150D1D]'}`}
+                    className={`absolute -top-3.5 -left-3.5 h-7 w-7 rounded-full border-2 border-[#303C6C] font-mono text-xs text-[#FBE8A6] shadow-lg ${focus === i ? 'bg-[#F4976C] text-[#303C6C]' : 'bg-[#303C6C]'}`}
                   >
                     {i + 1}
                   </button>
                   {focus === i && (
-                    <span className={`absolute -top-3 rounded-full bg-[#F5E6CC] px-3 py-1 text-xs font-medium whitespace-nowrap text-[#150D1D] shadow ${item.x > 60 ? 'right-5' : 'left-5'}`}>
+                    <span className={`absolute -top-3 rounded-full bg-[#FBE8A6] px-3 py-1 text-xs font-medium whitespace-nowrap text-[#303C6C] shadow ${item.x > 60 ? 'right-5' : 'left-5'}`}>
                       {item.name}
                     </span>
                   )}
@@ -90,35 +90,35 @@ export default function ShopView({ look, index, open, bag, onAdd, onClose }) {
       <aside
         ref={panel}
         aria-label="In this look"
-        className="invisible absolute inset-x-0 bottom-0 flex h-[52%] flex-col rounded-t-2xl bg-[#0E0814] text-[#F5E6CC] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[360px] md:rounded-none"
+        className="invisible absolute inset-x-0 bottom-0 flex h-[52%] flex-col rounded-t-2xl bg-[#1C2444] text-[#FBE8A6] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[360px] md:rounded-none"
       >
         <div className="flex items-baseline justify-between p-5 pb-3">
           <h2 className="font-wide text-lg font-semibold">
-            In this look <span className="font-mono text-[10px] font-normal text-[#17E9E0]">{look.items.length} PIECES</span>
+            In this look <span className="font-mono text-[10px] font-normal text-[#B4DFE5]">{look.items.length} PIECES</span>
           </h2>
           <button ref={closeButton} onClick={onClose} aria-label="Close" className="text-xl">✕</button>
         </div>
 
         <ul className="min-h-0 flex-1 overflow-y-auto px-3">
           {look.items.map((item, i) => (
-            <li key={`${index}-${i}`} {...hoverProps(i)} className={`flex items-center gap-3 rounded-xl p-2 ${focus === i ? 'bg-[#A64AC9]/25' : ''}`}>
+            <li key={`${index}-${i}`} {...hoverProps(i)} className={`flex items-center gap-3 rounded-xl p-2 ${focus === i ? 'bg-[#F4976C]/25' : ''}`}>
               <button onClick={() => toggle(i)} aria-pressed={pinned === i} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <span className="h-14 w-14 shrink-0 rounded-lg bg-[#F5E6CC]" style={thumbStyle(look.shot, item)} />
+                <span className="h-14 w-14 shrink-0 rounded-lg bg-[#FBE8A6]" style={thumbStyle(look.shot, item)} />
                 <span className="min-w-0">
-                  <span className="block font-mono text-[10px] text-[#F5E6CC]/55">{i + 1} · {item.tone.toUpperCase()}</span>
+                  <span className="block font-mono text-[10px] text-[#B4DFE5]">{i + 1} · {item.tone.toUpperCase()}</span>
                   <span className="block truncate text-sm font-semibold">{item.name}</span>
-                  <span className="block font-mono text-xs text-[#17E9E0]">{rupees(item.price)}</span>
+                  <span className="block font-mono text-xs text-[#D2FDFF]">{rupees(item.price)}</span>
                 </span>
               </button>
-              <button onClick={() => onAdd([keys[i]])} aria-label={`Add ${item.name} to bag`} className="h-9 w-9 shrink-0 rounded-full border border-[#17E9E0]/50 text-[#17E9E0]">
+              <button onClick={() => onAdd([keys[i]])} aria-label={`Add ${item.name} to bag`} className="h-9 w-9 shrink-0 rounded-full border border-[#B4DFE5]/50 text-[#B4DFE5]">
                 {bag.has(keys[i]) ? '✓' : '+'}
               </button>
             </li>
           ))}
         </ul>
 
-        <div className="border-t border-[#F5E6CC]/15 p-4">
-          <button onClick={() => onAdd(keys)} className="flex w-full justify-between rounded-full bg-[#A64AC9] px-5 py-3 text-sm font-semibold text-[#F5E6CC]">
+        <div className="border-t border-[#FBE8A6]/15 p-4">
+          <button onClick={() => onAdd(keys)} className="flex w-full justify-between rounded-full bg-[#F4976C] px-5 py-3 text-sm font-semibold text-[#303C6C]">
             <span>{allAdded ? 'Full look added ✓' : 'Add full look'}</span>
             <span className="font-mono">{rupees(total)}</span>
           </button>

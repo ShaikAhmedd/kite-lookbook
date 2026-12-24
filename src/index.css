@@ -5,14 +5,13 @@
   --font-wide: "Unbounded", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
 
-  --color-orchid: #A64AC9;
-  --color-tangerine: #FCCD04;
-  --color-coral: #FFB48F;
-  --color-cream: #F5E6CC;
-  --color-turquoise: #17E9E0;
-  --color-ink: #150D1D;
-  --color-ink-deep: #0E0814;
-  --color-ink-soft: #21162C;
+  --color-cream: #FBE8A6;
+  --color-coral: #F4976C;
+  --color-navy: #303C6C;
+  --color-soft-cyan: #B4DFE5;
+  --color-ice: #D2FDFF;
+  --color-navy-deep: #1C2444;
+  --color-navy-soft: #3B487E;
 }
 
 body { margin: 0; }
@@ -23,10 +22,10 @@ button { cursor: pointer; }
 
 .rack-wall {
   background:
-    radial-gradient(ellipse at 50% 28%, rgba(166, 74, 201, 0.18), transparent 55%),
-    radial-gradient(ellipse at 80% 80%, rgba(23, 233, 224, 0.07), transparent 45%),
-    repeating-linear-gradient(90deg, rgba(245, 230, 204, 0.03) 0 1px, transparent 1px 96px),
-    linear-gradient(180deg, #241731, #150D1D 72%, #0E0814);
+    radial-gradient(ellipse at 50% 28%, rgba(180, 223, 229, 0.2), transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(244, 151, 108, 0.09), transparent 45%),
+    repeating-linear-gradient(90deg, rgba(251, 232, 166, 0.03) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #364379, #303C6C 72%, #1C2444);
 }
 .rack-ghost {
   font-family: var(--font-wide);
@@ -35,36 +34,36 @@ button { cursor: pointer; }
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(23, 233, 224, 0.14);
+  -webkit-text-stroke: 2px rgba(210, 253, 255, 0.14);
 }
 .rack-marquee {
   animation: rack-marquee 26s linear infinite;
 }
 .rack-sticker {
-  background: #FFB48F;
-  color: #0E0814;
-  border: 2px solid #0E0814;
-  box-shadow: 4px 4px 0 #F5E6CC;
+  background: #FBE8A6;
+  color: #1C2444;
+  border: 2px solid #1C2444;
+  box-shadow: 4px 4px 0 #B4DFE5;
   padding: 6px 14px;
   transform: rotate(-4deg);
 }
 .rack-post {
   z-index: 1;
   width: 14px;
-  background: linear-gradient(90deg, #0B0610, #5A3A70 35%, #2E1E3C 70%, #0B0610);
-  border: 1px solid rgba(245, 230, 204, 0.12);
+  background: linear-gradient(90deg, #111730, #6A7BB0 35%, #344075 70%, #111730);
+  border: 1px solid rgba(251, 232, 166, 0.12);
   box-shadow: 4px 0 14px rgba(0, 0, 0, 0.5);
 }
 .rack-beam {
   z-index: 1;
-  background: linear-gradient(180deg, #523566, #1B1125);
-  border-bottom: 2px solid #FCCD04;
+  background: linear-gradient(180deg, #56669E, #2A3562);
+  border-bottom: 2px solid #FBE8A6;
 }
 .rack-plank {
   background:
-    repeating-linear-gradient(90deg, rgba(245, 230, 204, 0.04) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
-    linear-gradient(180deg, #48305C 0%, #2A1B38 55%, #150D1D 100%);
-  border-top: 1px solid rgba(245, 230, 204, 0.18);
+    repeating-linear-gradient(90deg, rgba(251, 232, 166, 0.04) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
+    linear-gradient(180deg, #47558E 0%, #3B487E 55%, #303C6C 100%);
+  border-top: 1px solid rgba(251, 232, 166, 0.18);
   box-shadow: 0 14px 20px -8px rgba(0, 0, 0, 0.7);
 }
 .rack-plank::after {
@@ -72,7 +71,7 @@ button { cursor: pointer; }
   position: absolute;
   inset: auto 0 0 0;
   height: 3px;
-  background: repeating-linear-gradient(-45deg, #FCCD04 0 10px, #0E0814 10px 20px);
+  background: repeating-linear-gradient(-45deg, #FBE8A6 0 10px, #1C2444 10px 20px);
   opacity: 0.85;
 }
 .rack-floor {
@@ -80,9 +79,9 @@ button { cursor: pointer; }
   filter: blur(8px);
 }
 .rack-plaque {
-  background: #21162C;
-  border: 1px solid rgba(245, 230, 204, 0.12);
-  color: rgba(245, 230, 204, 0.72);
+  background: #3B487E;
+  border: 1px solid #B4DFE5;
+  color: #FBE8A6;
 }
 .rack-shoe {
   filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
@@ -90,13 +89,13 @@ button { cursor: pointer; }
 }
 .rack-shoe-active {
   transform: translateY(-18px) scale(1.16);
-  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(23, 233, 224, 0.32));
+  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(210, 253, 255, 0.32));
 }
 .rack-tag {
-  background: #FFB48F;
-  color: #0E0814;
-  border: 2px solid #0E0814;
-  box-shadow: 3px 3px 0 #F5E6CC;
+  background: #FBE8A6;
+  color: #1C2444;
+  border: 2px solid #1C2444;
+  box-shadow: 3px 3px 0 #B4DFE5;
   animation: rack-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .rack-detail {
@@ -116,9 +115,9 @@ button { cursor: pointer; }
 
 .jacket-wall {
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(166, 74, 201, 0.18), transparent 55%),
-    radial-gradient(ellipse at 20% 70%, rgba(255, 180, 143, 0.07), transparent 48%),
-    linear-gradient(180deg, #150D1D, #21162C 50%, #0E0814);
+    radial-gradient(ellipse at 50% 40%, rgba(180, 223, 229, 0.2), transparent 55%),
+    radial-gradient(ellipse at 20% 70%, rgba(244, 151, 108, 0.09), transparent 48%),
+    linear-gradient(180deg, #303C6C, #3B487E 50%, #1C2444);
 }
 .jacket-card {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);

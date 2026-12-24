@@ -76,7 +76,7 @@ export default function Carousel({ active, open, onSelect, onOpen }) {
           style={{ height: `${l.height}%` }}
           className="absolute bottom-[2%] left-1/2 origin-bottom"
         >
-          {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#150D1D]/30 blur-md" />}
+          {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#303C6C]/30 blur-md" />}
           <img
             src={l.model}
             alt=""

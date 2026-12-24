@@ -11,3 +11,118 @@ button { cursor: pointer; }
 .fade-bottom {
   mask-image: linear-gradient(to bottom, #000 82%, transparent 99%);
 }
+
+.rack-wall {
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(215, 255, 63, 0.08), transparent 52%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #1a1a20, #101014 72%, #0b0b0e);
+}
+.rack-ghost {
+  font-family: var(--font-wide);
+  font-weight: 600;
+  font-size: clamp(96px, 19vw, 300px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.08);
+}
+.rack-marquee {
+  animation: rack-marquee 26s linear infinite;
+}
+.rack-sticker {
+  background: #d7ff3f;
+  color: #0a0a0d;
+  border: 2px solid #0a0a0d;
+  box-shadow: 4px 4px 0 #f4f3ef;
+  padding: 6px 14px;
+  transform: rotate(-4deg);
+}
+.rack-post {
+  z-index: 1;
+  width: 14px;
+  background: linear-gradient(90deg, #08080a, #34343b 35%, #1d1d22 70%, #08080a);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.5);
+}
+.rack-beam {
+  z-index: 1;
+  background: linear-gradient(180deg, #3a3a42, #151519);
+  border-bottom: 2px solid #d7ff3f;
+}
+.rack-plank {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
+    linear-gradient(180deg, #31313a 0%, #1c1c22 55%, #101014 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 20px -8px rgba(0, 0, 0, 0.7);
+}
+.rack-plank::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: repeating-linear-gradient(-45deg, #d7ff3f 0 10px, #0a0a0d 10px 20px);
+  opacity: 0.85;
+}
+.rack-floor {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75), transparent 70%);
+  filter: blur(8px);
+}
+.rack-plaque {
+  background: #17171c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.65);
+}
+.rack-shoe {
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s ease;
+}
+.rack-shoe-active {
+  transform: translateY(-18px) scale(1.16);
+  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(215, 255, 63, 0.28));
+}
+.rack-tag {
+  background: #d7ff3f;
+  color: #0a0a0d;
+  border: 2px solid #0a0a0d;
+  box-shadow: 3px 3px 0 #f4f3ef;
+  animation: rack-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rack-detail {
+  animation: rack-detail-in 0.32s ease both;
+}
+@keyframes rack-marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes rack-pop {
+  from { opacity: 0; transform: translate(-50%, 6px) rotate(-3deg) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) rotate(-3deg) scale(1); }
+}
+@keyframes rack-detail-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.jacket-wall {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(215, 255, 63, 0.08), transparent 55%),
+    linear-gradient(180deg, #101014, #18181e 50%, #0b0b0e);
+}
+.jacket-card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  backface-visibility: hidden;
+}
+.jacket-img {
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-marquee,
+  .rack-shoe,
+  .rack-tag,
+  .rack-detail {
+    transition: none !important;
+    animation: none !important;
+  }
+}

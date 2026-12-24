@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import gsap from 'gsap'
+import { SHOES } from './shoes.js'
+import ShoeProductPage from './ShoeProductPage.jsx'
+
+const TICKER = 'DROP 01 // 07 PAIRS ON THE RACK // NO RESTOCKS // PAN INDIA DELIVERY // WEAR THEM OUT // '
+const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
+const keyOf = (shoe) => `shoe-${shoe.id}`
+const pad = (n) => String(n).padStart(2, '0')
+
+export default function ShoeRack({ bag, onAdd }) {
+  const root = useRef(null)
+  const leaveTimer = useRef(null)
+  const [hovered, setHovered] = useState(null)
+  const [keyboard, setKeyboard] = useState(null)
+  const [productIndex, setProductIndex] = useState(null)
+  const [sizeChoice, setSizeChoice] = useState({})
+  const [cols, setCols] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 4 : 2
+  )
+  const activeIndex = hovered ?? keyboard
+  const shoe = activeIndex === null ? null : SHOES[activeIndex]
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onChange = (e) => setCols(e.matches ? 4 : 2)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const shelves = []
+  for (let i = 0; i < SHOES.length; i += cols) shelves.push(SHOES.slice(i, i + cols))
+  const gridCols = cols === 4 ? 'grid-cols-4 md:gap-x-8' : 'grid-cols-2 gap-x-2'
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    const ctx = gsap.context(() => {
+      gsap.from('.rack-reveal', {
+        y: 30,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.09,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') setProductIndex(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    if (productIndex === null) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [productIndex])
+
+  const cancelLeave = () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current)
+    leaveTimer.current = null
+  }
+
+  useEffect(() => cancelLeave, [])
+
+  const bind = (idx) => ({
+    onPointerEnter: (e) => {
+      if (e.pointerType !== 'mouse') return
+      cancelLeave()
+      setHovered(idx)
+    },
+    // Small grace period lets the pointer travel from a shoe to the detail bar.
+    onPointerLeave: (e) => {
+      if (e.pointerType !== 'mouse') return
+      cancelLeave()
+      leaveTimer.current = setTimeout(() => setHovered(null), 320)
+    },
+    onFocus: (e) => e.target.matches(':focus-visible') && setKeyboard(idx),
+    onBlur: () => setKeyboard(null),
+    onClick: () => {
+      cancelLeave()
+      setHovered(idx)
+      setProductIndex(idx)
+    },
+  })
+
+  return (
+    <section ref={root} aria-label="Shoe rack" className="relative flex min-h-[max(100dvh,780px)] flex-col overflow-hidden bg-[#101014] text-[#f4f3ef]">
+      <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
+      <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[24%] select-none text-center">KICKS</div>
+
+      <div aria-hidden className="relative z-20 flex overflow-hidden border-b-2 border-black bg-[#d7ff3f] py-1.5 text-[#0a0a0d]">
+        <div className="rack-marquee flex w-max font-mono text-[10px] font-bold tracking-[0.22em] whitespace-nowrap">
+          <span>{TICKER.repeat(2)}</span>
+          <span>{TICKER.repeat(2)}</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
+        <div>
+          <p className="font-mono text-[10px] tracking-[0.28em] text-[#d7ff3f]">KITE // FOOTWEAR ARCHIVE · {pad(SHOES.length)} PAIRS</p>
+          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">The kick rack<span className="text-[#d7ff3f]">.</span></h2>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="rack-sticker hidden font-wide text-[10px] font-semibold tracking-wider uppercase sm:inline-block">New Drop</span>
+          <p className="font-mono text-[10px] tracking-[0.18em] text-neutral-400">HOVER TO INSPECT · CLICK FOR DETAILS</p>
+        </div>
+      </div>
+
+      <div className="relative flex min-h-[540px] flex-1 items-center justify-center px-3 pt-3 pb-8 md:px-8">
+        <div className="rack-reveal relative flex w-full max-w-[1320px] flex-col gap-[clamp(12px,3vh,36px)]">
+          <span aria-hidden className="rack-post absolute -top-5 -bottom-4 left-0" />
+          <span aria-hidden className="rack-post absolute -top-5 -bottom-4 right-0" />
+          <span aria-hidden className="rack-beam absolute inset-x-0 -top-5 h-4" />
+          <span aria-hidden className="rack-floor absolute -bottom-6 inset-x-4 h-8" />
+
+          {shelves.map((shelf, row) => (
+            <div key={row} className="rack-reveal relative px-4 md:px-10">
+              <div className={`grid items-end gap-x-2 ${gridCols}`}>
+                {shelf.map((item, col) => {
+                  const idx = row * cols + col
+                  const isActive = activeIndex === idx
+                  const dimmed = activeIndex !== null && !isActive
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-label={`${item.brand} ${item.name}, ${rupees(item.price)}`}
+                      {...bind(idx)}
+                      className={`relative flex h-[clamp(112px,17vh,175px)] flex-col items-center justify-end pt-8 transition-[opacity,filter] duration-300 md:h-[clamp(140px,23vh,240px)] ${isActive ? 'z-30' : 'z-10'} ${dimmed ? 'opacity-40 saturate-50' : 'opacity-100'}`}
+                    >
+                      {isActive && (
+                        <span className="rack-tag absolute top-0 left-1/2 z-30 rounded-sm px-3 py-1 font-wide text-[10px] font-semibold uppercase whitespace-nowrap">
+                          {item.name} <span className="font-mono text-[9px]">{rupees(item.price)}</span>
+                        </span>
+                      )}
+                      <img
+                        src={item.image}
+                        alt={`${item.brand} ${item.name}`}
+                        draggable="false"
+                        className={`rack-shoe h-full w-full object-contain object-bottom ${isActive ? 'rack-shoe-active' : ''}`}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div aria-hidden className="rack-plank relative h-5 md:h-6" />
+              <div className={`grid gap-x-2 ${gridCols}`}>
+                {shelf.map((item, col) => (
+                  <div key={item.id} className="rack-plaque flex items-center justify-between gap-2 px-2 py-1.5 font-mono text-[9px] tracking-[0.16em] uppercase">
+                    <span className="truncate">{item.brand}</span>
+                    <span className="text-[#d7ff3f]">{pad(row * cols + col + 1)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div
+        onPointerEnter={cancelLeave}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
+        className="relative z-30 border-t-2 border-[#d7ff3f] bg-[#0a0a0d] px-5 py-4 md:px-10"
+      >
+        <div key={shoe?.id ?? 'idle'} className="rack-detail mx-auto grid max-w-[1320px] gap-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
+          {shoe ? (
+            <>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] tracking-[0.24em] text-[#d7ff3f]">
+                  {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(SHOES.length)}
+                </p>
+                <h3 className="font-wide text-xl font-semibold tracking-tight uppercase md:text-2xl">{shoe.name}</h3>
+                <p className="mt-1 max-w-xl text-xs text-neutral-400">{shoe.note}</p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-400">UK</span>
+                {shoe.sizes.map((s) => {
+                  const selected = sizeChoice[shoe.id] ?? shoe.sizes[2]
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-label={`UK size ${s}`}
+                      aria-pressed={selected === s}
+                      onClick={() => setSizeChoice((old) => ({ ...old, [shoe.id]: s }))}
+                      className={`h-9 w-9 border-2 font-mono text-xs font-bold transition-colors ${selected === s ? 'border-[#d7ff3f] bg-[#d7ff3f] text-[#0a0a0d]' : 'border-white/20 bg-white/5 text-white hover:border-[#d7ff3f]'}`}
+                    >
+                      {s}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-4 md:justify-end">
+                <span className="font-wide text-xl font-semibold md:text-2xl">{rupees(shoe.price)}</span>
+                <button
+                  type="button"
+                  onClick={() => onAdd([keyOf(shoe)])}
+                  className="border-2 border-black bg-[#d7ff3f] px-5 py-3 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#0a0a0d] shadow-[3px_3px_0_#f4f3ef] transition-transform hover:-translate-y-0.5"
+                >
+                  {bag.has(keyOf(shoe)) ? 'In Bag ✓' : 'Add to Bag ↗'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[10px] tracking-[0.24em] text-[#d7ff3f]">SHOE RACK // {pad(SHOES.length)} PAIRS</p>
+              <p className="font-wide text-sm font-semibold tracking-tight uppercase md:text-base">
+                Hover to inspect · click a pair for the full product page <span className="text-[#d7ff3f]">↗</span>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {productIndex !== null && (
+          <ShoeProductPage
+            shoe={SHOES[productIndex]}
+            index={productIndex}
+            bag={bag}
+            sizeChoice={sizeChoice}
+            onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
+            onAdd={onAdd}
+            onSelect={(selected) => setProductIndex(SHOES.findIndex((s) => s.id === selected.id))}
+            onClose={() => setProductIndex(null)}
+          />
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}

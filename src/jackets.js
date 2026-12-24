@@ -1,0 +1,68 @@
+const img = (name) => `${import.meta.env.BASE_URL}jackets/${encodeURI(name)}`
+
+// Prices, sizes and descriptions are placeholders.
+export const JACKETS = [
+  {
+    id: 'jacket-1',
+    name: 'Boxy Bomber',
+    tag: 'Street Layer',
+    price: 4999,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'A cropped, boxy layer made for throwing over everything — relaxed shoulders and a clean zip front.',
+    image: img('jacket1-Photoroom.png'),
+  },
+  {
+    id: 'jacket-2',
+    name: 'Court Track Jacket',
+    tag: 'Athletic',
+    price: 3499,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'Sport-inspired outerwear with a relaxed street fit, ready for warm-ups and late nights.',
+    image: img('jacket2-Photoroom.png'),
+  },
+  {
+    id: 'jacket-3',
+    name: 'Longline Coat',
+    tag: 'Outerwear',
+    price: 6499,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'A long, structured silhouette with room to layer underneath — sharp lines from collar to hem.',
+    image: img('jacket3-Photoroom.png'),
+  },
+  {
+    id: 'jacket-4',
+    name: 'Utility Parka',
+    tag: 'Workwear',
+    price: 5999,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'Built for the elements with an easy drape, generous pockets and a utilitarian edge.',
+    image: img('jacket4-Photoroom.png'),
+  },
+  {
+    id: 'jacket-5',
+    name: 'Cropped Varsity',
+    tag: 'Vintage Athletic',
+    price: 4599,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'Short, boxy proportions with ribbed trims for a worn-in collegiate feel.',
+    image: img('jacket5-Photoroom.png'),
+  },
+  {
+    id: 'jacket-6',
+    name: 'Quilted Puffer',
+    tag: 'Winter Drop',
+    price: 7499,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'Insulated volume and a high-collar profile — lightweight warmth with a bold shape.',
+    image: img('jacket6-Photoroom.png'),
+  },
+  {
+    id: 'jacket-7',
+    name: 'Trucker Jacket',
+    tag: 'Denim Classic',
+    price: 4299,
+    sizes: ['S', 'M', 'L', 'XL'],
+    note: 'A collared everyday layer with a straight fit that only gets better with wear.',
+    image: img('jacket7-Photoroom.png'),
+  },
+]

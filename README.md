@@ -1,4 +1,4 @@
-# Five looks, one floor
+# Six looks, one floor
 
 React, Tailwind and GSAP hero section with a "shop the look" drawer.
 

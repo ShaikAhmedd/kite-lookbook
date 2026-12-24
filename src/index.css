@@ -4,6 +4,15 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-wide: "Unbounded", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-orchid: #A64AC9;
+  --color-tangerine: #FCCD04;
+  --color-coral: #FFB48F;
+  --color-cream: #F5E6CC;
+  --color-turquoise: #17E9E0;
+  --color-ink: #150D1D;
+  --color-ink-deep: #0E0814;
+  --color-ink-soft: #21162C;
 }
 
 body { margin: 0; }
@@ -14,9 +23,10 @@ button { cursor: pointer; }
 
 .rack-wall {
   background:
-    radial-gradient(ellipse at 50% 28%, rgba(215, 255, 63, 0.08), transparent 52%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 96px),
-    linear-gradient(180deg, #1a1a20, #101014 72%, #0b0b0e);
+    radial-gradient(ellipse at 50% 28%, rgba(166, 74, 201, 0.18), transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(23, 233, 224, 0.07), transparent 45%),
+    repeating-linear-gradient(90deg, rgba(245, 230, 204, 0.03) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #241731, #150D1D 72%, #0E0814);
 }
 .rack-ghost {
   font-family: var(--font-wide);
@@ -25,36 +35,36 @@ button { cursor: pointer; }
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.08);
+  -webkit-text-stroke: 2px rgba(23, 233, 224, 0.14);
 }
 .rack-marquee {
   animation: rack-marquee 26s linear infinite;
 }
 .rack-sticker {
-  background: #d7ff3f;
-  color: #0a0a0d;
-  border: 2px solid #0a0a0d;
-  box-shadow: 4px 4px 0 #f4f3ef;
+  background: #FFB48F;
+  color: #0E0814;
+  border: 2px solid #0E0814;
+  box-shadow: 4px 4px 0 #F5E6CC;
   padding: 6px 14px;
   transform: rotate(-4deg);
 }
 .rack-post {
   z-index: 1;
   width: 14px;
-  background: linear-gradient(90deg, #08080a, #34343b 35%, #1d1d22 70%, #08080a);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(90deg, #0B0610, #5A3A70 35%, #2E1E3C 70%, #0B0610);
+  border: 1px solid rgba(245, 230, 204, 0.12);
   box-shadow: 4px 0 14px rgba(0, 0, 0, 0.5);
 }
 .rack-beam {
   z-index: 1;
-  background: linear-gradient(180deg, #3a3a42, #151519);
-  border-bottom: 2px solid #d7ff3f;
+  background: linear-gradient(180deg, #523566, #1B1125);
+  border-bottom: 2px solid #FCCD04;
 }
 .rack-plank {
   background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
-    linear-gradient(180deg, #31313a 0%, #1c1c22 55%, #101014 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+    repeating-linear-gradient(90deg, rgba(245, 230, 204, 0.04) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
+    linear-gradient(180deg, #48305C 0%, #2A1B38 55%, #150D1D 100%);
+  border-top: 1px solid rgba(245, 230, 204, 0.18);
   box-shadow: 0 14px 20px -8px rgba(0, 0, 0, 0.7);
 }
 .rack-plank::after {
@@ -62,7 +72,7 @@ button { cursor: pointer; }
   position: absolute;
   inset: auto 0 0 0;
   height: 3px;
-  background: repeating-linear-gradient(-45deg, #d7ff3f 0 10px, #0a0a0d 10px 20px);
+  background: repeating-linear-gradient(-45deg, #FCCD04 0 10px, #0E0814 10px 20px);
   opacity: 0.85;
 }
 .rack-floor {
@@ -70,9 +80,9 @@ button { cursor: pointer; }
   filter: blur(8px);
 }
 .rack-plaque {
-  background: #17171c;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.65);
+  background: #21162C;
+  border: 1px solid rgba(245, 230, 204, 0.12);
+  color: rgba(245, 230, 204, 0.72);
 }
 .rack-shoe {
   filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
@@ -80,13 +90,13 @@ button { cursor: pointer; }
 }
 .rack-shoe-active {
   transform: translateY(-18px) scale(1.16);
-  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(215, 255, 63, 0.28));
+  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(23, 233, 224, 0.32));
 }
 .rack-tag {
-  background: #d7ff3f;
-  color: #0a0a0d;
-  border: 2px solid #0a0a0d;
-  box-shadow: 3px 3px 0 #f4f3ef;
+  background: #FFB48F;
+  color: #0E0814;
+  border: 2px solid #0E0814;
+  box-shadow: 3px 3px 0 #F5E6CC;
   animation: rack-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .rack-detail {
@@ -106,8 +116,9 @@ button { cursor: pointer; }
 
 .jacket-wall {
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(215, 255, 63, 0.08), transparent 55%),
-    linear-gradient(180deg, #101014, #18181e 50%, #0b0b0e);
+    radial-gradient(ellipse at 50% 40%, rgba(166, 74, 201, 0.18), transparent 55%),
+    radial-gradient(ellipse at 20% 70%, rgba(255, 180, 143, 0.07), transparent 48%),
+    linear-gradient(180deg, #150D1D, #21162C 50%, #0E0814);
 }
 .jacket-card {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);

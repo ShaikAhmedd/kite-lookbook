@@ -112,9 +112,9 @@ const Carousel = memo(function Carousel({
           >
             <motion.div
               layoutId={`jacket-card-${jacket.id}`}
-              className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-white/10 bg-[#17171c]"
+              className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-[#F5E6CC]/15 bg-[#21162C]"
             >
-              <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#d7ff3f]">
+              <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#17E9E0]">
                 {pad(i + 1)} / {pad(JACKETS.length)}
               </span>
               <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
@@ -128,11 +128,11 @@ const Carousel = memo(function Carousel({
                   initial={false}
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-t border-[#F5E6CC]/15 px-3 py-2.5">
                 <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
                   {jacket.name}
                 </span>
-                <span className="font-mono text-[9px] text-[#d7ff3f]">{rupees(jacket.price)}</span>
+                <span className="font-mono text-[9px] text-[#17E9E0]">{rupees(jacket.price)}</span>
               </div>
             </motion.div>
           </motion.div>
@@ -182,7 +182,7 @@ export default function JacketCarousel({ bag, onAdd }) {
   return (
     <section
       aria-label="Jacket carousel"
-      className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#101014] text-[#f4f3ef]"
+      className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#150D1D] text-[#F5E6CC]"
     >
       <div aria-hidden className="jacket-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[18%] select-none text-center">
@@ -191,22 +191,22 @@ export default function JacketCarousel({ bag, onAdd }) {
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#d7ff3f]">
+          <p className="font-mono text-[10px] tracking-[0.28em] text-[#17E9E0]">
             KITE // OUTERWEAR · DROP 02 · {pad(JACKETS.length)} PIECES
           </p>
           <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
-            Layer up<span className="text-[#d7ff3f]">.</span>
+            Layer up<span className="text-[#17E9E0]">.</span>
           </h2>
         </div>
         <div className="flex items-center gap-3">
-          <p className="hidden font-mono text-[10px] tracking-[0.18em] text-neutral-400 md:block">
+          <p className="hidden font-mono text-[10px] tracking-[0.18em] text-[#F5E6CC]/60 md:block">
             DRAG TO SPIN · CLICK TO INSPECT
           </p>
           <button
             type="button"
             aria-label="Previous jacket"
             onClick={() => spin(-1)}
-            className="h-9 w-9 border-2 border-white/20 font-mono text-lg hover:border-[#d7ff3f] hover:text-[#d7ff3f]"
+            className="h-9 w-9 border-2 border-[#F5E6CC]/25 font-mono text-lg hover:border-[#17E9E0] hover:text-[#17E9E0]"
           >
             ‹
           </button>
@@ -214,7 +214,7 @@ export default function JacketCarousel({ bag, onAdd }) {
             type="button"
             aria-label="Next jacket"
             onClick={() => spin(1)}
-            className="h-9 w-9 border-2 border-white/20 font-mono text-lg hover:border-[#d7ff3f] hover:text-[#d7ff3f]"
+            className="h-9 w-9 border-2 border-[#F5E6CC]/25 font-mono text-lg hover:border-[#17E9E0] hover:text-[#17E9E0]"
           >
             ›
           </button>
@@ -231,10 +231,10 @@ export default function JacketCarousel({ bag, onAdd }) {
         />
       </div>
 
-      <div className="relative z-20 border-t-2 border-[#d7ff3f] bg-[#0a0a0d] px-5 py-3 md:px-10">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-neutral-400">
+      <div className="relative z-20 border-t-2 border-[#17E9E0] bg-[#0E0814] px-5 py-3 md:px-10">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-[#F5E6CC]/60">
           <span>360° VIEW // {pad(JACKETS.length)} OUTERWEAR PIECES</span>
-          <span className="text-[#d7ff3f]">DRAG / TAP A LAYER ↗</span>
+          <span className="text-[#17E9E0]">DRAG / TAP A LAYER ↗</span>
         </div>
       </div>
 

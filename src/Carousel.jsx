@@ -29,19 +29,21 @@ export default function Carousel({ active, open, onSelect, onOpen }) {
     figures.current.forEach((el, i) => {
       const d = offsetOf(i, active)
       const far = Math.abs(d)
+      const tier = Math.min(far, 2)
+      const hidden = far > 2
       const last = previous.current[i]
       // A figure wrapping from one end to the other enters from outside the stage
       if (last !== undefined && Math.abs(d - last) > 2) {
-        gsap.set(el, { x: Math.sign(d) * gap * 3, opacity: 0 })
+        gsap.set(el, { x: Math.sign(d) * gap * 3, autoAlpha: 0 })
       }
       previous.current[i] = d
-      el.style.zIndex = 10 - far
+      el.style.zIndex = hidden ? 0 : 10 - far
       gsap.to(el, {
         xPercent: -50,
         x: d * gap,
-        scale: [1, 0.84, 0.72][far],
-        opacity: open ? 0 : mobile && far === 2 ? 0 : [1, 0.95, 0.45][far],
-        filter: `blur(${[0, 0, 6][far]}px)`,
+        scale: [1, 0.84, 0.72][tier],
+        autoAlpha: hidden || open || (mobile && tier === 2) ? 0 : [1, 0.95, 0.45][tier],
+        filter: `blur(${[0, 0, 6][tier]}px)`,
         duration,
         ease: 'power3.inOut',
         overwrite: true,
@@ -74,7 +76,7 @@ export default function Carousel({ active, open, onSelect, onOpen }) {
           style={{ height: `${l.height}%` }}
           className="absolute bottom-[2%] left-1/2 origin-bottom"
         >
-          {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md" />}
+          {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#150D1D]/30 blur-md" />}
           <img
             src={l.model}
             alt=""

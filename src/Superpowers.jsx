@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { SUPERPOWERS } from './superpowers.js'
+import { filterBySearch } from './search.js'
 import SuperpowerProductPage from './SuperpowerProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const TICKER = 'SUPERPOWERS · KITE STUDIO · FIVE EDITIONS · '
 
-export default function Superpowers({ bag, onAdd }) {
+export default function Superpowers({ bag, onAdd, search }) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
-  const count = SUPERPOWERS.length
+  const visibleSuperpowers = filterBySearch(SUPERPOWERS, search || '')
+  const count = visibleSuperpowers.length
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setActive(null)
@@ -26,7 +28,7 @@ export default function Superpowers({ bag, onAdd }) {
     }
   }, [active])
 
-  const activeIndex = active ? SUPERPOWERS.findIndex((p) => p.id === active.id) : -1
+  const activeIndex = active ? visibleSuperpowers.findIndex((p) => p.id === active.id) : -1
 
   return (
     <section
@@ -58,7 +60,7 @@ export default function Superpowers({ bag, onAdd }) {
 
       <div className="relative z-10 flex min-h-[500px] flex-1 items-center px-4 py-6 md:px-10 md:py-8">
         <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
-          {SUPERPOWERS.map((item, i) => (
+          {visibleSuperpowers.map((item, i) => (
             <button
               key={item.id}
               type="button"

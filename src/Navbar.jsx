@@ -1,6 +1,6 @@
 const LINKS = ['New In', 'Sneakers', 'Streetwear', 'Kids', 'Sale']
 
-export default function Navbar({ bagCount }) {
+export default function Navbar({ bagCount, search, onSearchChange, onAddToCart }) {
   return (
     <header className="relative z-40">
       <p className="truncate bg-[#F4976C] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.25em] text-[#303C6C]">
@@ -18,10 +18,10 @@ export default function Navbar({ bagCount }) {
           <span className="block font-mono text-[8px] tracking-[0.3em] text-[#303C6C]">STUDIO STORE</span>
         </a>
         <div className="flex items-center justify-end gap-4 text-lg">
-          <input type="search" aria-label="Search" placeholder="I'm looking for..." className="hidden w-44 rounded-full bg-[#FFF6DA] px-4 py-1.5 text-sm text-[#303C6C] xl:block" />
+          <input type="search" aria-label="Search" placeholder="I'm looking for..." value={search} onChange={(e) => onSearchChange(e.target.value)} className="hidden w-44 rounded-full bg-[#FFF6DA] px-4 py-1.5 text-sm text-[#303C6C] xl:block" />
           <button aria-label="Account">♙</button>
           <button aria-label="Wishlist">♡</button>
-          <button aria-label={`Bag, ${bagCount} items`} className="relative">
+          <button aria-label={`Bag, ${bagCount} items`} className="relative" onClick={onAddToCart}>
             🛒
             {bagCount > 0 && (
               <span className="absolute -top-1 -right-2 rounded-full bg-[#F4976C] px-1.5 text-[10px] text-[#303C6C]">{bagCount}</span>

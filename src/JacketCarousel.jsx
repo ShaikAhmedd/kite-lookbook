@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useAnimation, useMotionValue } from 'framer-motion'
 import { JACKETS } from './jackets.js'
+import { filterBySearch } from './search.js'
 import JacketProductPage from './JacketProductPage.jsx'
 
 export const useIsomorphicLayoutEffect =
@@ -31,8 +32,6 @@ export function useMediaQuery(
 const glide = { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const pad = (n) => String(n).padStart(2, '0')
-const STEP = 360 / JACKETS.length
-const snapAngle = (deg) => Math.round(deg / STEP) * STEP
 
 const Carousel = memo(function Carousel({
   handleClick,
@@ -40,10 +39,14 @@ const Carousel = memo(function Carousel({
   rotation,
   isCarouselActive,
   didDrag,
+  search,
 }) {
   const isScreenSizeSm = useMediaQuery('(max-width: 640px)')
   const cylinderWidth = isScreenSizeSm ? 1150 : 1900
-  const faceCount = JACKETS.length
+  const visibleJackets = filterBySearch(JACKETS, search || '')
+  const faceCount = visibleJackets.length
+  const step = 360 / Math.max(1, faceCount)
+  const snapAngle = (deg) => Math.round(deg / step) * step
   const faceWidth = cylinderWidth / faceCount
   const radius = cylinderWidth / (2 * Math.PI)
   const pointerDown = useRef(null)
@@ -87,19 +90,19 @@ const Carousel = memo(function Carousel({
           let target = snapAngle(projected)
           // A quick flick advances at least one jacket.
           if (Math.abs(info.velocity.x) > 400 && target === snapAngle(rotation.get())) {
-            target += Math.sign(info.velocity.x) * STEP
+            target += Math.sign(info.velocity.x) * step
           }
           controls.start({ rotateY: target, transition: glide })
         }}
         animate={controls}
       >
-        {JACKETS.map((jacket, i) => (
+        {visibleJackets.map((jacket, i) => (
           <motion.div
             key={`key-${jacket.id}-${i}`}
             className="absolute flex h-full origin-center items-center justify-center p-2"
             style={{
               width: `${faceWidth}px`,
-              transform: `rotateY(${i * STEP}deg) translateZ(${radius}px)`,
+              transform: `rotateY(${i * step}deg) translateZ(${radius}px)`,
             }}
             onClick={(e) => {
               if (!isCarouselActive) return
@@ -115,7 +118,7 @@ const Carousel = memo(function Carousel({
               className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E]"
             >
               <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
-                {pad(i + 1)} / {pad(JACKETS.length)}
+                {pad(i + 1)} / {pad(visibleJackets.length)}
               </span>
               <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
                 <motion.img
@@ -128,7 +131,7 @@ const Carousel = memo(function Carousel({
                   initial={false}
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
+              <div className="flex items-center justify-between border-t border-[#FBE8A6]/15 px-3 py-2.5">
                 <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
                   {jacket.name}
                 </span>
@@ -142,7 +145,7 @@ const Carousel = memo(function Carousel({
   )
 })
 
-export default function JacketCarousel({ bag, onAdd }) {
+export default function JacketCarousel({ bag, onAdd, search }) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
   const didDrag = useRef(false)
@@ -158,7 +161,7 @@ export default function JacketCarousel({ bag, onAdd }) {
   const handleClose = () => setActive(null)
 
   const spin = (dir) => {
-    const target = snapAngle(rotation.get()) + dir * STEP
+    const target = snapAngle(rotation.get()) + dir * step
     controls.start({ rotateY: target, transition: glide })
   }
 
@@ -177,7 +180,10 @@ export default function JacketCarousel({ bag, onAdd }) {
     }
   }, [active])
 
-  const activeIndex = active ? JACKETS.findIndex((j) => j.id === active.id) : -1
+  const visibleJackets = filterBySearch(JACKETS, search || '')
+  const step = 360 / Math.max(1, visibleJackets.length)
+  const snapAngle = (deg) => Math.round(deg / step) * step
+  const activeIndex = active ? visibleJackets.findIndex((j) => j.id === active.id) : -1
 
   return (
     <section
@@ -192,7 +198,7 @@ export default function JacketCarousel({ bag, onAdd }) {
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
         <div>
           <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">
-            KITE // OUTERWEAR · DROP 02 · {pad(JACKETS.length)} PIECES
+            KITE // OUTERWEAR · DROP 02 · {pad(visibleJackets.length)} PIECES
           </p>
           <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
             Layer up<span className="text-[#B4DFE5]">.</span>
@@ -228,12 +234,13 @@ export default function JacketCarousel({ bag, onAdd }) {
           rotation={rotation}
           isCarouselActive={isCarouselActive}
           didDrag={didDrag}
+          search={search}
         />
       </div>
 
       <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-3 md:px-10">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-          <span>360° VIEW // {pad(JACKETS.length)} OUTERWEAR PIECES</span>
+          <span>360° VIEW // {pad(visibleJackets.length)} OUTERWEAR PIECES</span>
           <span className="text-[#B4DFE5]">DRAG / TAP A LAYER ↗</span>
         </div>
       </div>

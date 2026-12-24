@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { LOOKS } from './looks.js'
+import { filterBySearch } from './search.js'
 
 const COUNT = LOOKS.length
 // -2 (far left) ... 0 (centre) ... 2 (far right)
 const offsetOf = (i, active) => ((i - active + COUNT + 2) % COUNT) - 2
 
-export default function Carousel({ active, open, onSelect, onOpen }) {
+export default function Carousel({ active, open, onSelect, onOpen, search }) {
+  const visibleLooks = filterBySearch(LOOKS, search || '')
   const stage = useRef(null)
   const figures = useRef([])
   const words = useRef([])
@@ -56,7 +58,7 @@ export default function Carousel({ active, open, onSelect, onOpen }) {
 
   return (
     <div ref={stage} inert={open} className="absolute inset-x-0 top-0 bottom-44 md:bottom-24">
-      {LOOKS.map((l, i) => (
+      {visibleLooks.map((l, i) => (
         <span
           key={l.word}
           ref={(el) => (words.current[i] = el)}
@@ -67,23 +69,26 @@ export default function Carousel({ active, open, onSelect, onOpen }) {
           {l.word}
         </span>
       ))}
-      {LOOKS.map((l, i) => (
-        <button
-          key={l.word}
-          ref={(el) => (figures.current[i] = el)}
-          onClick={() => (i === active ? onOpen() : onSelect(i))}
-          aria-label={i === active ? `Shop the ${l.word} look` : `Show ${l.word} look`}
-          style={{ height: `${l.height}%` }}
-          className="absolute bottom-[2%] left-1/2 origin-bottom"
-        >
-          {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#303C6C]/30 blur-md" />}
-          <img
-            src={l.model}
-            alt=""
-            draggable="false"
-            style={l.fadeTo && { maskImage: `linear-gradient(to bottom, #000 ${l.fadeFrom}%, transparent ${l.fadeTo}%)` }} className={`relative h-full w-auto max-w-none ${l.full ? '' : 'fade-bottom'}`} />
-        </button>
-      ))}
+      {visibleLooks.map((l, i) => {
+        const origIdx = LOOKS.indexOf(l)
+        return (
+          <button
+            key={l.word}
+            ref={(el) => (figures.current[i] = el)}
+            onClick={() => (origIdx === active ? onOpen() : onSelect(origIdx))}
+            aria-label={origIdx === active ? `Shop the ${l.word} look` : `Show ${l.word} look`}
+            style={{ height: `${l.height}%` }}
+            className="absolute bottom-[2%] left-1/2 origin-bottom"
+          >
+            {l.full && <span className="absolute bottom-0 left-1/2 h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-[#303C6C]/30 blur-md" />}
+            <img
+              src={l.model}
+              alt=""
+              draggable="false"
+              style={l.fadeTo && { maskImage: `linear-gradient(to bottom, #000 ${l.fadeFrom}%, transparent ${l.fadeTo}%)` }} className={`relative h-full w-auto max-w-none ${l.full ? '' : 'fade-bottom'}`} />
+          </button>
+        )
+      })}
     </div>
   )
 }

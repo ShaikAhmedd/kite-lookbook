@@ -6,6 +6,7 @@ import ShoeRack from './ShoeRack.jsx'
 import JacketCarousel from './JacketCarousel.jsx'
 import Superpowers from './Superpowers.jsx'
 import { LOOKS } from './looks.js'
+import { filterBySearch } from './search.js'
 
 const COUNT = LOOKS.length
 const pad = (n) => String(n).padStart(2, '0')
@@ -13,6 +14,7 @@ const pad = (n) => String(n).padStart(2, '0')
 export default function App() {
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState('')
   const [bag, setBag] = useState(() => new Set())
   const look = LOOKS[active]
   const go = (i) => setActive((i + COUNT) % COUNT)
@@ -33,9 +35,9 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-[#FBE8A6] text-[#303C6C]">
       <section className="flex h-dvh min-h-[560px] flex-col overflow-hidden">
-        <Navbar bagCount={bag.size} />
+        <Navbar bagCount={bag.size} search={search} onSearchChange={setSearch} onAddToCart={() => add(look.items.map((_, i) => `${active}-${i}`))} />
         <main className="relative flex-1 overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#FFF6DA,#D2FDFF)]">
-          <Carousel active={active} open={open} onSelect={go} onOpen={() => setOpen(true)} />
+          <Carousel active={active} open={open} onSelect={go} onOpen={() => setOpen(true)} search={search} />
 
           <div
             inert={open}
@@ -75,9 +77,9 @@ export default function App() {
           <ShopView look={look} index={active} open={open} bag={bag} onAdd={add} onClose={() => setOpen(false)} />
         </main>
       </section>
-      <ShoeRack bag={bag} onAdd={add} />
-      <JacketCarousel bag={bag} onAdd={add} />
-      <Superpowers bag={bag} onAdd={add} />
+      <ShoeRack bag={bag} onAdd={add} search={search} />
+      <JacketCarousel bag={bag} onAdd={add} search={search} />
+      <Superpowers bag={bag} onAdd={add} search={search} />
     </div>
   )
 }

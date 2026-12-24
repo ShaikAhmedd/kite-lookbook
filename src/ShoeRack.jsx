@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import gsap from 'gsap'
 import { SHOES } from './shoes.js'
+import { filterBySearch } from './search.js'
 import ShoeProductPage from './ShoeProductPage.jsx'
 
 const TICKER = 'DROP 01 // 07 PAIRS ON THE RACK // NO RESTOCKS // PAN INDIA DELIVERY // WEAR THEM OUT // '
@@ -9,7 +10,7 @@ const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 const keyOf = (shoe) => `shoe-${shoe.id}`
 const pad = (n) => String(n).padStart(2, '0')
 
-export default function ShoeRack({ bag, onAdd }) {
+export default function ShoeRack({ bag, onAdd, search }) {
   const root = useRef(null)
   const leaveTimer = useRef(null)
   const [hovered, setHovered] = useState(null)
@@ -19,8 +20,9 @@ export default function ShoeRack({ bag, onAdd }) {
   const [cols, setCols] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 4 : 2
   )
+  const visibleShoes = filterBySearch(SHOES, search || '')
   const activeIndex = hovered ?? keyboard
-  const shoe = activeIndex === null ? null : SHOES[activeIndex]
+  const shoe = activeIndex === null ? null : visibleShoes[activeIndex]
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
@@ -30,7 +32,7 @@ export default function ShoeRack({ bag, onAdd }) {
   }, [])
 
   const shelves = []
-  for (let i = 0; i < SHOES.length; i += cols) shelves.push(SHOES.slice(i, i + cols))
+  for (let i = 0; i < visibleShoes.length; i += cols) shelves.push(visibleShoes.slice(i, i + cols))
   const gridCols = cols === 4 ? 'grid-cols-4 md:gap-x-8' : 'grid-cols-2 gap-x-2'
 
   useEffect(() => {
@@ -108,7 +110,7 @@ export default function ShoeRack({ bag, onAdd }) {
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">KITE // FOOTWEAR ARCHIVE · {pad(SHOES.length)} PAIRS</p>
+          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">KITE // FOOTWEAR ARCHIVE · {pad(visibleShoes.length)} PAIRS</p>
           <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">The kick rack<span className="text-[#B4DFE5]">.</span></h2>
         </div>
         <div className="flex items-center gap-4">
@@ -179,7 +181,7 @@ export default function ShoeRack({ bag, onAdd }) {
             <>
               <div className="min-w-0">
                 <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
-                  {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(SHOES.length)}
+                  {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(visibleShoes.length)}
                 </p>
                 <h3 className="font-wide text-xl font-semibold tracking-tight uppercase md:text-2xl">{shoe.name}</h3>
                 <p className="mt-1 max-w-xl text-xs text-[#B4DFE5]">{shoe.note}</p>
@@ -235,7 +237,7 @@ export default function ShoeRack({ bag, onAdd }) {
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}
-            onSelect={(selected) => setProductIndex(SHOES.findIndex((s) => s.id === selected.id))}
+            onSelect={(selected) => setProductIndex(visibleShoes.findIndex((s) => s.id === selected.id))}
             onClose={() => setProductIndex(null)}
           />
         )}

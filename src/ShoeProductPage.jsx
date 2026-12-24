@@ -29,11 +29,11 @@ export default function ShoeProductPage({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 overflow-y-auto bg-[#1C2444] text-[#FBE8A6]"
     >
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#FBE8A6]/15 bg-[#1C2444]/95 px-5 py-4 backdrop-blur md:px-12">
+      <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[#FBE8A6]/15 bg-[#1C2444]/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4 md:px-12">
         <button
           type="button"
           onClick={onClose}
-          className="font-mono text-[10px] tracking-[0.22em] uppercase transition-colors hover:text-[#B4DFE5]"
+          className="py-1 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors hover:text-[#B4DFE5]"
         >
           ← Back to rack
         </button>
@@ -45,25 +45,25 @@ export default function ShoeProductPage({
         </span>
       </div>
 
-      <div className="mx-auto grid max-w-[1400px] gap-8 px-5 py-8 md:grid-cols-[1.1fr_1fr] md:gap-14 md:px-12 md:py-12">
+      <div className="mx-auto grid max-w-[1400px] gap-6 px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:gap-8 sm:px-5 sm:py-8 md:grid-cols-[1.1fr_1fr] md:gap-14 md:px-12 md:py-12">
         <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#435292] p-8 md:min-h-[620px]">
+          <div className="relative flex h-[42dvh] min-h-[250px] max-h-[380px] items-center justify-center overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#435292] p-5 sm:p-8 md:h-auto md:max-h-none md:min-h-[620px]">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(244,151,108,0.12),transparent_60%)]"
             />
-            <span className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
+            <span className="absolute top-3 left-3 font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] sm:top-4 sm:left-4 sm:text-[10px] sm:tracking-[0.24em]">
               DROP 01 · FOOTWEAR ARCHIVE
             </span>
             <img
               key={shoe.id}
               src={shoe.image}
               alt={`${shoe.brand} ${shoe.name}`}
-              className="relative max-h-[68vh] w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)]"
+              className="relative max-h-full w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)] md:max-h-[68vh]"
             />
           </div>
 
-          <div className="mt-3 grid grid-cols-7 gap-2">
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-7 md:overflow-visible md:pb-0">
             {SHOES.map((s) => (
               <button
                 key={s.id}
@@ -71,7 +71,7 @@ export default function ShoeProductPage({
                 aria-label={`View ${s.brand} ${s.name}`}
                 aria-current={s.id === shoe.id}
                 onClick={() => onSelect(s)}
-                className={`flex aspect-square items-center justify-center border bg-[#3B487E] p-1 transition-colors ${
+                className={`flex h-12 w-12 shrink-0 items-center justify-center border bg-[#3B487E] p-1 transition-colors md:aspect-square md:h-auto md:w-auto ${
                   s.id === shoe.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
                 }`}
               >
@@ -81,15 +81,15 @@ export default function ShoeProductPage({
           </div>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5 sm:gap-6">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">
+            <p className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5] sm:tracking-[0.26em]">
               KITE STUDIO · {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()}
             </p>
-            <h1 className="mt-2 font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
+            <h1 className="mt-2 font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
               {shoe.name}
             </h1>
-            <p className="mt-4 font-wide text-2xl font-semibold text-[#D2FDFF]">{formatRupees(shoe.price)}</p>
+            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(shoe.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
@@ -129,14 +129,14 @@ export default function ShoeProductPage({
           <button
             type="button"
             onClick={() => onAdd(shoeToCartEntry(shoe, selected))}
-            className="flex w-full items-center justify-between border-2 border-[#303C6C]/40 bg-[#F4976C] px-6 py-4 font-wide text-xs font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
+            className="flex w-full items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
           >
-            <span>
+            <span className="truncate">
               {qtyInBag > 0
                 ? `In Bag (${qtyInBag}) · Add UK ${selected}`
                 : `Add UK ${selected} to Bag 🛒`}
             </span>
-            <span className="font-mono">{formatRupees(shoe.price)}</span>
+            <span className="shrink-0 font-mono">{formatRupees(shoe.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
@@ -159,7 +159,7 @@ export default function ShoeProductPage({
             <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
               MORE FROM THE RACK
             </p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {others.map((s) => (
                 <button
                   key={s.id}

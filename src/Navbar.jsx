@@ -21,6 +21,7 @@ export default function Navbar({
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const containerRef = useRef(null)
   const desktopInputRef = useRef(null)
   const mobileInputRef = useRef(null)
@@ -32,12 +33,14 @@ export default function Navbar({
     const onPointerDown = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setDropdownOpen(false)
+        setMenuOpen(false)
       }
     }
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setDropdownOpen(false)
         setMobileSearchOpen(false)
+        setMenuOpen(false)
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -69,6 +72,7 @@ export default function Navbar({
   const handlePick = (result) => {
     setDropdownOpen(false)
     setMobileSearchOpen(false)
+    setMenuOpen(false)
     onSelectSearchResult(result)
   }
 
@@ -89,37 +93,54 @@ export default function Navbar({
   const showDropdown = dropdownOpen && trimmed.length > 0
 
   return (
-    <header ref={containerRef} className="relative z-40">
-      <p className="truncate bg-[#F4976C] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.25em] text-[#303C6C]">
+    <header ref={containerRef} className="relative z-40 shrink-0">
+      <p className="truncate bg-[#F4976C] px-3 py-1.5 text-center font-mono text-[9px] tracking-[0.14em] text-[#303C6C] sm:text-[10px] sm:tracking-[0.25em]">
         PAN INDIA DELIVERY · INTERNATIONAL SHIPPING · WHOLESALE ON WHATSAPP
       </p>
-      <nav className="relative flex items-center justify-between border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-5 py-3 text-[#303C6C] backdrop-blur md:grid md:grid-cols-[1fr_auto_1fr] md:px-14">
-        <ul className="hidden gap-4 text-sm font-medium lg:flex">
-          {LINKS.map((l) => (
-            <li key={l.label}>
-              <a
-                href={l.href}
-                className={
-                  l.accent
-                    ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
-                    : 'transition-colors hover:text-[#F4976C]'
-                }
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <span className="hidden md:block lg:hidden" />
+      <nav className="relative grid grid-cols-[1fr_auto_1fr] items-center border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-3 py-2.5 text-[#303C6C] backdrop-blur sm:px-5 sm:py-3 md:px-14">
+        {/* Left: mobile menu button / desktop nav links */}
+        <div className="flex items-center">
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => {
+              setMenuOpen((v) => !v)
+              setMobileSearchOpen(false)
+              setDropdownOpen(false)
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-xl transition-colors hover:bg-[#303C6C]/10 lg:hidden"
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
+          <ul className="hidden gap-4 text-sm font-medium lg:flex">
+            {LINKS.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  className={
+                    l.accent
+                      ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
+                      : 'transition-colors hover:text-[#F4976C]'
+                  }
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
+        {/* Center: brand wordmark */}
         <a href="#looks" className="text-center leading-none">
-          <span className="font-wide text-2xl font-semibold">kite</span>
-          <span className="block font-mono text-[8px] tracking-[0.3em] text-[#303C6C]">
+          <span className="font-wide text-xl font-semibold sm:text-2xl">kite</span>
+          <span className="block font-mono text-[7px] tracking-[0.28em] text-[#303C6C] sm:text-[8px] sm:tracking-[0.3em]">
             STUDIO STORE
           </span>
         </a>
 
-        <div className="flex items-center justify-end gap-3 text-lg md:gap-4">
+        {/* Right: search + actions + bag */}
+        <div className="flex items-center justify-end gap-1 text-lg sm:gap-3 md:gap-4">
           {/* Desktop search */}
           <div className="relative hidden md:block">
             <div className="flex items-center rounded-full border border-[#303C6C]/15 bg-[#FFF6DA] px-3 py-1.5 focus-within:border-[#F4976C] focus-within:ring-2 focus-within:ring-[#F4976C]/30">
@@ -135,7 +156,7 @@ export default function Navbar({
                 onFocus={() => trimmed && setDropdownOpen(true)}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="w-40 bg-transparent text-sm text-[#303C6C] placeholder:text-[#303C6C]/50 focus:outline-none lg:w-48 [&::-webkit-search-cancel-button]:hidden"
+                className="w-36 bg-transparent text-sm text-[#303C6C] placeholder:text-[#303C6C]/50 focus:outline-none lg:w-48 [&::-webkit-search-cancel-button]:hidden"
               />
               {search && (
                 <button
@@ -157,28 +178,33 @@ export default function Navbar({
             aria-expanded={mobileSearchOpen}
             onClick={() => {
               setMobileSearchOpen((v) => !v)
+              setMenuOpen(false)
               if (trimmed) setDropdownOpen(true)
             }}
-            className="text-xl md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-xl transition-colors hover:bg-[#303C6C]/10 md:hidden"
           >
             ⌕
           </button>
 
-          <button type="button" aria-label="Account" className="hidden sm:inline-block">
+          <button type="button" aria-label="Account" className="hidden h-9 w-9 items-center justify-center rounded-full sm:flex">
             ♙
           </button>
-          <button type="button" aria-label="Wishlist" className="hidden sm:inline-block">
+          <button type="button" aria-label="Wishlist" className="hidden h-9 w-9 items-center justify-center rounded-full sm:flex">
             ♡
           </button>
           <button
             type="button"
             aria-label={`Open bag, ${bagCount} ${bagCount === 1 ? 'item' : 'items'}`}
-            className="relative flex items-center justify-center"
-            onClick={onOpenCart}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-[#303C6C]/10"
+            onClick={() => {
+              setMenuOpen(false)
+              setDropdownOpen(false)
+              onOpenCart()
+            }}
           >
             <span aria-hidden>🛒</span>
             {bagCount > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 flex min-w-[18px] items-center justify-center rounded-full bg-[#F4976C] px-1 text-[10px] leading-[18px] font-bold text-[#1C2444] shadow-sm">
+              <span className="absolute top-0.5 right-0 flex min-w-[18px] items-center justify-center rounded-full bg-[#F4976C] px-1 text-[10px] leading-[18px] font-bold text-[#1C2444] shadow-sm">
                 {bagCount}
               </span>
             )}
@@ -194,14 +220,52 @@ export default function Navbar({
             onPick={handlePick}
             onQuickAdd={onQuickAdd}
             onClear={handleClear}
-            className="hidden md:block md:right-14 md:w-[390px]"
+            className="hidden md:right-14 md:block md:w-[390px]"
           />
         )}
       </nav>
 
+      {/* Mobile / tablet slide-down navigation menu */}
+      {menuOpen && (
+        <div className="border-b-2 border-[#1C2444] bg-[#1C2444] px-4 py-3 text-[#FBE8A6] shadow-2xl lg:hidden">
+          <ul className="flex flex-col divide-y divide-[#FBE8A6]/10">
+            {LINKS.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center justify-between py-3 font-wide text-xs font-semibold tracking-wider uppercase ${
+                    l.accent ? 'text-[#F4976C]' : 'text-[#FBE8A6]'
+                  }`}
+                >
+                  <span>{l.label}</span>
+                  <span aria-hidden className="font-mono text-[10px] text-[#B4DFE5]">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex items-center gap-3 border-t border-[#FBE8A6]/15 pt-3 sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#FBE8A6]/25 py-2 font-mono text-[10px] tracking-[0.18em] uppercase"
+            >
+              <span aria-hidden>♙</span> Account
+            </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#FBE8A6]/25 py-2 font-mono text-[10px] tracking-[0.18em] uppercase"
+            >
+              <span aria-hidden>♡</span> Wishlist
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile expandable search bar + dropdown */}
       {mobileSearchOpen && (
-        <div className="relative border-b border-[#F4976C]/30 bg-[#FBE8A6] px-4 py-2.5 md:hidden">
+        <div className="relative border-b border-[#F4976C]/30 bg-[#FBE8A6] px-3 py-2.5 md:hidden">
           <div className="flex items-center rounded-full border border-[#303C6C]/20 bg-[#FFF6DA] px-3.5 py-2 focus-within:border-[#F4976C]">
             <span aria-hidden className="mr-2 text-sm text-[#303C6C]/60">
               ⌕
@@ -215,14 +279,14 @@ export default function Navbar({
               onFocus={() => trimmed && setDropdownOpen(true)}
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="w-full bg-transparent text-sm text-[#303C6C] placeholder:text-[#303C6C]/50 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="w-full bg-transparent text-base text-[#303C6C] placeholder:text-[#303C6C]/50 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
                 type="button"
                 onClick={handleClear}
                 aria-label="Clear search"
-                className="ml-2 flex h-5 w-5 items-center justify-center rounded-full text-xs text-[#303C6C]/60"
+                className="ml-2 flex h-7 w-7 items-center justify-center rounded-full text-xs text-[#303C6C]/70"
               >
                 ✕
               </button>
@@ -259,16 +323,16 @@ function SearchDropdown({
     <div
       role="region"
       aria-label="Search results"
-      className={`absolute top-full z-50 mt-2 max-h-[min(62dvh,420px)] overflow-hidden rounded-xl border-2 border-[#B4DFE5]/40 bg-[#1C2444] text-[#FBE8A6] shadow-2xl ${className}`}
+      className={`absolute top-full z-50 mt-2 max-h-[min(60dvh,420px)] overflow-hidden rounded-xl border-2 border-[#B4DFE5]/40 bg-[#1C2444] text-[#FBE8A6] shadow-2xl ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-[#FBE8A6]/15 px-4 py-2.5 font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-        <span>
+      <div className="flex items-center justify-between gap-2 border-b border-[#FBE8A6]/15 px-3.5 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
+        <span className="truncate">
           {results.length} {results.length === 1 ? 'MATCH' : 'MATCHES'} FOR “{query}”
         </span>
         <button
           type="button"
           onClick={onClear}
-          className="text-[#F4976C] hover:underline"
+          className="shrink-0 text-[#F4976C] hover:underline"
         >
           CLEAR
         </button>
@@ -282,18 +346,18 @@ function SearchDropdown({
           </p>
         </div>
       ) : (
-        <ul className="max-h-[380px] divide-y divide-[#FBE8A6]/10 overflow-y-auto">
+        <ul className="max-h-[min(50dvh,360px)] divide-y divide-[#FBE8A6]/10 overflow-y-auto overscroll-contain">
           {results.map((result) => {
             const inBagQty = bagQtyByKey[result.id] ?? 0
             return (
               <li
                 key={result.id}
-                className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#303C6C]/60"
+                className="flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-[#303C6C]/60 sm:gap-3"
               >
                 <button
                   type="button"
                   onClick={() => onPick(result)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3"
                 >
                   {result.thumb ? (
                     <span
@@ -310,7 +374,7 @@ function SearchDropdown({
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] uppercase">
+                    <p className="truncate font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] uppercase">
                       {result.category} · {result.subtitle}
                     </p>
                     <p className="truncate font-wide text-xs font-semibold uppercase">
@@ -325,7 +389,7 @@ function SearchDropdown({
                   type="button"
                   onClick={() => onQuickAdd(result.toCartEntry())}
                   aria-label={`Add ${result.name} to bag`}
-                  className={`shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-2 font-mono text-[10px] font-bold uppercase transition-colors ${
                     inBagQty > 0
                       ? 'border border-[#B4DFE5] bg-[#B4DFE5]/15 text-[#D2FDFF] hover:bg-[#F4976C] hover:text-[#1C2444]'
                       : 'bg-[#F4976C] text-[#1C2444] hover:bg-[#FBE8A6]'

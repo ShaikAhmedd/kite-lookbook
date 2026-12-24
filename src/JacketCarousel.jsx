@@ -66,7 +66,7 @@ const JacketFace = memo(function JacketFace({
         onClick={() => {
           if (isCarouselActive && !didDrag.current) onSelect(jacket)
         }}
-        className="jacket-card relative flex h-[min(76%,380px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E] text-left transition-colors hover:border-[#B4DFE5]/60"
+        className="jacket-card relative flex h-[min(78%,310px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E] text-left transition-colors hover:border-[#B4DFE5]/60 sm:h-[min(76%,380px)]"
       >
         <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
           {pad(index + 1)} / {pad(total)}
@@ -99,7 +99,8 @@ const Carousel = memo(function Carousel({
   didDrag,
 }) {
   const isScreenSizeSm = useMediaQuery('(max-width: 640px)')
-  const cylinderWidth = isScreenSizeSm ? 1150 : 1900
+  const isScreenSizeMd = useMediaQuery('(max-width: 1024px)')
+  const cylinderWidth = isScreenSizeSm ? 1050 : isScreenSizeMd ? 1450 : 1900
   const faceCount = visibleJackets.length
   const step = 360 / Math.max(1, faceCount)
   const snapAngle = (deg) => Math.round(deg / step) * step
@@ -284,23 +285,23 @@ export default function JacketCarousel({
     <section
       id="jackets"
       aria-label="Jacket carousel"
-      className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]"
+      className="relative flex min-h-[580px] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
     >
       <div aria-hidden className="jacket-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[18%] select-none text-center">
         LAYERS
       </div>
 
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
+      <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 px-4 pt-5 sm:gap-3 sm:px-5 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">
+          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">
             KITE // OUTERWEAR · DROP 02 · {pad(visibleJackets.length)} PIECES
           </p>
-          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
+          <h2 className="font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
             Layer up<span className="text-[#B4DFE5]">.</span>
           </h2>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {useCylinder && (
             <>
               <p className="hidden font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5] md:block">
@@ -310,7 +311,7 @@ export default function JacketCarousel({
                 type="button"
                 aria-label="Previous jacket"
                 onClick={() => spin(1)}
-                className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
+                className="h-10 w-10 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5] md:h-9 md:w-9"
               >
                 ‹
               </button>
@@ -318,7 +319,7 @@ export default function JacketCarousel({
                 type="button"
                 aria-label="Next jacket"
                 onClick={() => spin(-1)}
-                className="h-9 w-9 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5]"
+                className="h-10 w-10 border-2 border-[#FBE8A6]/25 font-mono text-lg hover:border-[#B4DFE5] hover:text-[#B4DFE5] md:h-9 md:w-9"
               >
                 ›
               </button>
@@ -327,7 +328,7 @@ export default function JacketCarousel({
         </div>
       </div>
 
-      <div className="relative flex min-h-[500px] flex-1 items-center justify-center overflow-hidden px-5 py-8">
+      <div className="relative flex min-h-[400px] flex-1 items-center justify-center overflow-hidden px-4 py-6 sm:px-5 sm:py-8 md:min-h-[500px]">
         {visibleJackets.length === 0 ? (
           <div className="relative z-10 max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
             <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">OUTERWEAR // 0 MATCHES</p>
@@ -361,7 +362,7 @@ export default function JacketCarousel({
                 key={jacket.id}
                 type="button"
                 onClick={() => handleClick(jacket)}
-                className="jacket-card relative flex h-[380px] w-[260px] flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/20 bg-[#3B487E] text-left transition-transform hover:-translate-y-1"
+                className="jacket-card relative flex h-[340px] w-full max-w-[260px] flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/20 bg-[#3B487E] text-left transition-transform hover:-translate-y-1 sm:h-[380px]"
               >
                 <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
                   {pad(i + 1)} / {pad(visibleJackets.length)}
@@ -386,10 +387,13 @@ export default function JacketCarousel({
         )}
       </div>
 
-      <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-3 md:px-10">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-          <span>{useCylinder ? '360° VIEW' : 'FILTERED VIEW'} // {pad(visibleJackets.length)} OUTERWEAR PIECES</span>
-          <span className="text-[#B4DFE5]">CLICK A LAYER FOR DETAILS ↗</span>
+      <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-4 py-3 sm:px-5 md:px-10">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.2em]">
+          <span>{useCylinder ? '360° VIEW' : 'FILTERED VIEW'} // {pad(visibleJackets.length)} PIECES</span>
+          <span className="text-[#D2FDFF]">
+            <span className="md:hidden">SWIPE TO SPIN · TAP FOR DETAILS ↗</span>
+            <span className="hidden md:inline">CLICK A LAYER FOR DETAILS ↗</span>
+          </span>
         </div>
       </div>
 

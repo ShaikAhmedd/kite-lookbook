@@ -64,12 +64,12 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
                     {...hoverProps(i)}
                     onClick={() => toggle(i)}
                     aria-label={item.name}
-                    className={`absolute -top-3.5 -left-3.5 h-7 w-7 rounded-full border-2 border-[#303C6C] font-mono text-xs text-[#FBE8A6] shadow-lg ${focus === i ? 'bg-[#F4976C] text-[#303C6C]' : 'bg-[#303C6C]'}`}
+                    className={`absolute -top-4 -left-4 h-8 w-8 rounded-full border-2 border-[#303C6C] font-mono text-xs text-[#FBE8A6] shadow-lg md:-top-3.5 md:-left-3.5 md:h-7 md:w-7 ${focus === i ? 'bg-[#F4976C] text-[#303C6C]' : 'bg-[#303C6C]'}`}
                   >
                     {i + 1}
                   </button>
                   {focus === i && (
-                    <span className={`absolute -top-3 rounded-full bg-[#FBE8A6] px-3 py-1 text-xs font-medium whitespace-nowrap text-[#303C6C] shadow ${item.x > 60 ? 'right-5' : 'left-5'}`}>
+                    <span className={`absolute -top-3 max-w-[160px] truncate rounded-full bg-[#FBE8A6] px-3 py-1 text-xs font-medium whitespace-nowrap text-[#303C6C] shadow sm:max-w-none ${item.x > 60 ? 'right-5' : 'left-5'}`}>
                       {item.name}
                     </span>
                   )}
@@ -85,11 +85,11 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
         aria-label="In this look"
         className="invisible absolute inset-x-0 bottom-0 flex h-[52%] flex-col rounded-t-2xl bg-[#1C2444] text-[#FBE8A6] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[360px] md:rounded-none"
       >
-        <div className="flex items-baseline justify-between p-5 pb-3">
-          <h2 className="font-wide text-lg font-semibold">
+        <div className="flex items-center justify-between px-4 pt-4 pb-2.5 sm:px-5 sm:pt-5 sm:pb-3">
+          <h2 className="font-wide text-base font-semibold sm:text-lg">
             In this look <span className="font-mono text-[10px] font-normal text-[#B4DFE5]">{look.items.length} PIECES</span>
           </h2>
-          <button ref={closeButton} type="button" onClick={onClose} aria-label="Close" className="text-xl">✕</button>
+          <button ref={closeButton} type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full text-xl hover:bg-[#FBE8A6]/10">✕</button>
         </div>
 
         <ul className="min-h-0 flex-1 overflow-y-auto px-3">
@@ -122,7 +122,7 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
           })}
         </ul>
 
-        <div className="space-y-2 border-t border-[#FBE8A6]/15 p-4">
+        <div className="space-y-2 border-t border-[#FBE8A6]/15 px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4">
           <button
             type="button"
             onClick={() => onAdd(entries)}

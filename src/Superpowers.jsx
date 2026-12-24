@@ -49,7 +49,7 @@ export default function Superpowers({
     <section
       id="superpowers"
       aria-label="Superpowers"
-      className="relative flex min-h-[max(100dvh,760px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]"
+      className="relative flex flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
     >
       <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[16%] select-none text-center">SUPERPOWERS</div>
@@ -61,20 +61,23 @@ export default function Superpowers({
         </div>
       </div>
 
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-6 md:px-10">
+      <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 px-4 pt-5 sm:gap-3 sm:px-5 sm:pt-6 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">KITE // SUPERPOWERS · {pad(count)} EDITIONS</p>
-          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">
+          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // SUPERPOWERS · {pad(count)} EDITIONS</p>
+          <h2 className="font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
             Superpowers<span className="text-[#B4DFE5]">.</span>
           </h2>
         </div>
         <div className="flex items-center gap-4">
           <span className="rack-sticker hidden font-wide text-[10px] font-semibold tracking-wider uppercase sm:inline-block">Limited</span>
-          <p className="font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5]">CLICK AN EDITION FOR DETAILS</p>
+          <p className="font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.18em]">
+            <span className="md:hidden">TAP AN EDITION FOR DETAILS</span>
+            <span className="hidden md:inline">CLICK AN EDITION FOR DETAILS</span>
+          </p>
         </div>
       </div>
 
-      <div className="relative z-10 flex min-h-[500px] flex-1 items-center justify-center px-4 py-6 md:px-10 md:py-8">
+      <div className="relative z-10 flex flex-1 items-center justify-center px-3 py-5 sm:px-4 sm:py-6 md:min-h-[500px] md:px-10 md:py-8">
         {visibleSuperpowers.length === 0 ? (
           <div className="max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
             <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">SUPERPOWERS // 0 MATCHES</p>
@@ -116,18 +119,18 @@ export default function Superpowers({
                         className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
-                      <span className="truncate font-wide text-[10px] font-semibold uppercase tracking-wide text-[#FBE8A6]">
+                    <div className="flex items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-2.5 py-2.5 sm:px-3">
+                      <span className="min-w-0 truncate font-wide text-[9px] font-semibold uppercase tracking-wide text-[#FBE8A6] sm:text-[10px]">
                         {item.name}
                       </span>
-                      <span className="font-mono text-[10px] text-[#D2FDFF]">{formatRupees(item.price)}</span>
+                      <span className="shrink-0 font-mono text-[9px] text-[#D2FDFF] sm:text-[10px]">{formatRupees(item.price)}</span>
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => onAdd(superpowerToCartEntry(item, sizeChoice[item.id]))}
                     aria-label={`Add ${item.name} to bag`}
-                    className={`border-t border-[#FBE8A6]/15 px-3 py-2 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors ${
+                    className={`border-t border-[#FBE8A6]/15 px-3 py-2.5 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors md:py-2 ${
                       qty > 0
                         ? 'bg-[#B4DFE5] text-[#1C2444] hover:bg-[#F4976C]'
                         : 'bg-[#303C6C]/70 text-[#FBE8A6] hover:bg-[#F4976C] hover:text-[#1C2444]'
@@ -142,10 +145,13 @@ export default function Superpowers({
         )}
       </div>
 
-      <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-3 md:px-10">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
+      <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 md:px-10">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.2em]">
           <span>SUPERPOWERS // {pad(count)} EDITIONS</span>
-          <span className="text-[#D2FDFF]">CLICK A CARD FOR THE FULL PRODUCT PAGE ↗</span>
+          <span className="text-[#D2FDFF]">
+            <span className="md:hidden">TAP A CARD FOR DETAILS ↗</span>
+            <span className="hidden md:inline">CLICK A CARD FOR THE FULL PRODUCT PAGE ↗</span>
+          </span>
         </div>
       </div>
 

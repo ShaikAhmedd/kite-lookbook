@@ -75,7 +75,7 @@ export default function CartDrawer({
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full max-w-[420px] flex-col border-l-2 border-[#B4DFE5]/30 bg-[#1C2444] text-[#FBE8A6] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#FBE8A6]/15 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#FBE8A6]/15 px-4 py-3.5 sm:px-5 sm:py-4">
               <div>
                 <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
                   KITE STUDIO // BAG
@@ -233,7 +233,7 @@ export default function CartDrawer({
                   ))}
                 </ul>
 
-                <div className="border-t border-[#FBE8A6]/15 bg-[#161D37] px-5 py-4">
+                <div className="border-t border-[#FBE8A6]/15 bg-[#161D37] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
                   <div className="mb-1 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5]">
                     <span>SHIPPING</span>
                     <span className="text-[#D2FDFF]">FREE · PAN INDIA</span>

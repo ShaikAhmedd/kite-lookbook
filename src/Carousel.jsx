@@ -13,13 +13,15 @@ function offsetOf(pos, activePos, count) {
   return d
 }
 
-export default function Carousel({ active, open, onSelect, onOpen, search, onClearSearch }) {
+export default function Carousel({ active, open, onSelect, onStep, onOpen, search, onClearSearch }) {
   const visibleLooks = useMemo(() => filterBySearch(LOOKS, search || ''), [search])
   const visibleIndices = useMemo(() => visibleLooks.map((l) => LOOKS.indexOf(l)), [visibleLooks])
   const stage = useRef(null)
   const figures = useRef({})
   const words = useRef({})
   const previous = useRef({})
+  const swipe = useRef(null)
+  const didSwipe = useRef(false)
   const [width, setWidth] = useState(0)
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function Carousel({ active, open, onSelect, onOpen, search, onCle
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const duration = reduced ? 0 : 0.75
     const mobile = width < 768
-    const gap = width * (mobile ? 0.42 : 0.19)
+    const gap = width * (mobile ? 0.44 : 0.19)
     const count = visibleIndices.length
     const activePos = Math.max(0, visibleIndices.indexOf(active))
 
@@ -64,7 +66,7 @@ export default function Carousel({ active, open, onSelect, onOpen, search, onCle
         xPercent: -50,
         x: d * gap,
         scale: [1, 0.84, 0.72][tier],
-        autoAlpha: hidden || open || (mobile && tier === 2) ? 0 : [1, 0.95, 0.45][tier],
+        autoAlpha: hidden || open || (mobile && tier === 2) ? 0 : [1, 0.92, 0.45][tier],
         filter: `blur(${[0, 0, 6][tier]}px)`,
         duration,
         ease: 'power3.inOut',
@@ -85,8 +87,34 @@ export default function Carousel({ active, open, onSelect, onOpen, search, onCle
     })
   }, [active, open, width, visibleIndices])
 
+  const handlePointerDown = (e) => {
+    if (open || visibleIndices.length <= 1) return
+    didSwipe.current = false
+    swipe.current = { x: e.clientX, y: e.clientY }
+  }
+
+  const handlePointerUp = (e) => {
+    const start = swipe.current
+    swipe.current = null
+    if (!start || !onStep) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      didSwipe.current = true
+      onStep(dx < 0 ? 1 : -1)
+    }
+  }
+
   return (
-    <div ref={stage} inert={open} className="absolute inset-x-0 top-0 bottom-44 md:bottom-24">
+    <div
+      ref={stage}
+      inert={open}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => { swipe.current = null }}
+      style={{ touchAction: 'pan-y' }}
+      className="absolute inset-x-0 top-0 bottom-[210px] overflow-hidden sm:bottom-[190px] md:bottom-24"
+    >
       {visibleLooks.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center px-6 text-center text-[#303C6C]">
           <p className="font-mono text-[10px] tracking-[0.26em] text-[#303C6C]/70">
@@ -120,8 +148,8 @@ export default function Carousel({ active, open, onSelect, onOpen, search, onCle
                   else delete words.current[origIdx]
                 }}
                 aria-hidden
-                style={{ color: l.colour, fontSize: `${Math.min(17, 110 / l.word.length)}vw` }}
-                className="pointer-events-none absolute inset-x-0 top-[18%] text-center font-wide leading-none whitespace-nowrap font-light opacity-0"
+                style={{ color: l.colour, fontSize: `${Math.min(17, 102 / l.word.length)}vw` }}
+                className="pointer-events-none absolute inset-x-0 top-[14%] px-2 text-center font-wide leading-none whitespace-nowrap font-light opacity-0 md:top-[18%]"
               >
                 {l.word}
               </span>
@@ -137,7 +165,14 @@ export default function Carousel({ active, open, onSelect, onOpen, search, onCle
                   if (el) figures.current[origIdx] = el
                   else delete figures.current[origIdx]
                 }}
-                onClick={() => (origIdx === active ? onOpen() : onSelect(origIdx))}
+                onClick={() => {
+                  if (didSwipe.current) {
+                    didSwipe.current = false
+                    return
+                  }
+                  if (origIdx === active) onOpen()
+                  else onSelect(origIdx)
+                }}
                 aria-label={origIdx === active ? `Shop the ${l.word} look` : `Show ${l.word} look`}
                 style={{ height: `${l.height}%` }}
                 className="absolute bottom-[2%] left-1/2 origin-bottom"

@@ -117,7 +117,7 @@ export default function ShoeRack({
   })
 
   return (
-    <section id="shoes" ref={root} aria-label="Shoe rack" className="relative flex min-h-[max(100dvh,780px)] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6]">
+    <section id="shoes" ref={root} aria-label="Shoe rack" className="relative flex flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,780px)]">
       <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[24%] select-none text-center">KICKS</div>
 
@@ -128,18 +128,21 @@ export default function ShoeRack({
         </div>
       </div>
 
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pt-5 md:px-10">
+      <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 px-4 pt-5 sm:gap-3 sm:px-5 md:px-10">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.28em] text-[#B4DFE5]">KITE // FOOTWEAR ARCHIVE · {pad(visibleShoes.length)} PAIRS</p>
-          <h2 className="font-wide text-3xl font-semibold tracking-tight uppercase md:text-5xl">The kick rack<span className="text-[#B4DFE5]">.</span></h2>
+          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // FOOTWEAR ARCHIVE · {pad(visibleShoes.length)} PAIRS</p>
+          <h2 className="font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">The kick rack<span className="text-[#B4DFE5]">.</span></h2>
         </div>
         <div className="flex items-center gap-4">
           <span className="rack-sticker hidden font-wide text-[10px] font-semibold tracking-wider uppercase sm:inline-block">New Drop</span>
-          <p className="font-mono text-[10px] tracking-[0.18em] text-[#B4DFE5]">HOVER TO INSPECT · CLICK FOR DETAILS</p>
+          <p className="font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.18em]">
+            <span className="md:hidden">TAP A PAIR FOR DETAILS</span>
+            <span className="hidden md:inline">HOVER TO INSPECT · CLICK FOR DETAILS</span>
+          </p>
         </div>
       </div>
 
-      <div className="relative flex min-h-[540px] flex-1 items-center justify-center px-3 pt-3 pb-8 md:px-8">
+      <div className="relative flex flex-1 items-center justify-center px-2.5 pt-8 pb-8 sm:px-4 md:min-h-[540px] md:px-8 md:pt-3">
         {visibleShoes.length === 0 ? (
           <div className="relative z-10 max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
             <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">FOOTWEAR // 0 MATCHES</p>
@@ -163,7 +166,7 @@ export default function ShoeRack({
             <span aria-hidden className="rack-floor absolute -bottom-6 inset-x-4 h-8" />
 
             {shelves.map((shelf, row) => (
-              <div key={row} className="rack-reveal relative px-4 md:px-10">
+              <div key={row} className="rack-reveal relative px-3 md:px-10">
                 <div className={`grid items-end gap-x-2 ${gridCols}`}>
                   {shelf.map((item, col) => {
                     const idx = row * cols + col
@@ -211,7 +214,7 @@ export default function ShoeRack({
       <div
         onPointerEnter={cancelLeave}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
-        className="relative z-30 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-5 py-4 md:px-10"
+        className="relative z-30 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-4 py-3.5 sm:px-5 sm:py-4 md:px-10"
       >
         <div key={shoe?.id ?? 'idle'} className="rack-detail mx-auto grid max-w-[1320px] gap-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
           {shoe ? (
@@ -259,8 +262,10 @@ export default function ShoeRack({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">SHOE RACK // {pad(visibleShoes.length)} PAIRS</p>
-              <p className="font-wide text-sm font-semibold tracking-tight uppercase md:text-base">
-                Hover to inspect · click a pair for the full product page <span className="text-[#B4DFE5]">↗</span>
+              <p className="font-wide text-xs font-semibold tracking-tight uppercase sm:text-sm md:text-base">
+                <span className="md:hidden">Tap any pair for sizes &amp; details</span>
+                <span className="hidden md:inline">Hover to inspect · click a pair for the full product page</span>{' '}
+                <span className="text-[#B4DFE5]">↗</span>
               </p>
             </div>
           )}

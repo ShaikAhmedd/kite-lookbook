@@ -181,7 +181,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-[#FBE8A6] text-[#303C6C]">
-      <section id="looks" className="flex h-dvh min-h-[560px] flex-col overflow-hidden">
+      <section id="looks" className="flex h-dvh min-h-[600px] flex-col overflow-hidden sm:min-h-[560px]">
         <Navbar
           bagCount={bagCount}
           bagQtyByKey={bagQtyByKey}
@@ -196,6 +196,7 @@ export default function App() {
             active={active}
             open={open}
             onSelect={go}
+            onStep={stepActive}
             onOpen={() => setOpen(true)}
             search={search}
             onClearSearch={() => setSearch('')}
@@ -203,25 +204,25 @@ export default function App() {
 
           <div
             inert={open}
-            className={`absolute inset-x-0 bottom-0 z-30 grid gap-3 border-t border-[#F4976C]/25 bg-[#FBE8A6]/85 px-5 py-4 backdrop-blur transition-opacity md:grid-cols-[1fr_auto_1fr] md:items-center md:px-14 ${open ? 'opacity-0' : ''}`}
+            className={`absolute inset-x-0 bottom-0 z-30 grid gap-2.5 border-t border-[#F4976C]/25 bg-[#FBE8A6]/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-opacity sm:gap-3 sm:px-5 sm:py-4 md:grid-cols-[1fr_auto_1fr] md:items-center md:px-14 ${open ? 'opacity-0' : ''}`}
           >
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.25em] text-[#303C6C]">
+            <div className="min-w-0 text-center md:text-left">
+              <p className="truncate font-mono text-[9px] tracking-[0.2em] text-[#303C6C] sm:text-[10px] sm:tracking-[0.25em]">
                 {hasVisibleLook
                   ? `WINTER DROP · LOOK ${pad(active + 1)} / ${pad(COUNT)}${search.trim() ? ` · ${visibleLookIndices.length} MATCHING` : ''}`
                   : `SEARCH · 0 LOOKS MATCH “${search.trim().toUpperCase()}”`}
               </p>
-              <h1 className="font-wide text-xl font-light md:text-3xl">
+              <h1 className="truncate font-wide text-lg font-light sm:text-xl md:text-3xl">
                 {hasVisibleLook ? (search.trim() ? look.word : 'Six looks, one floor.') : 'No matching looks.'}
               </h1>
             </div>
 
             {hasVisibleLook ? (
-              <div className="flex items-center justify-center gap-2">
+              <div className="no-scrollbar flex max-w-full items-center justify-center gap-1 overflow-x-auto sm:gap-2">
                 <button
                   type="button"
                   aria-label="Previous look"
-                  className="px-2 text-2xl disabled:opacity-30"
+                  className="flex h-9 w-7 shrink-0 items-center justify-center text-2xl disabled:opacity-30 sm:w-8"
                   disabled={visibleLookIndices.length <= 1}
                   onClick={() => stepActive(-1)}
                 >
@@ -236,7 +237,7 @@ export default function App() {
                       aria-label={`Show ${l.word} look`}
                       aria-current={origIdx === active}
                       onClick={() => go(origIdx)}
-                      className={`h-12 w-10 overflow-hidden rounded-md border ${origIdx === active ? 'border-[#F4976C] bg-[#FFF6DA]' : 'border-transparent opacity-60'}`}
+                      className={`h-10 w-8 shrink-0 overflow-hidden rounded-md border sm:h-12 sm:w-10 ${origIdx === active ? 'border-[#F4976C] bg-[#FFF6DA]' : 'border-transparent opacity-60'}`}
                     >
                       <img src={l.model} alt="" className="h-full w-full object-contain" />
                     </button>
@@ -245,7 +246,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-label="Next look"
-                  className="px-2 text-2xl disabled:opacity-30"
+                  className="flex h-9 w-7 shrink-0 items-center justify-center text-2xl disabled:opacity-30 sm:w-8"
                   disabled={visibleLookIndices.length <= 1}
                   onClick={() => stepActive(1)}
                 >
@@ -268,7 +269,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="justify-self-center rounded-full bg-[#F4976C] px-6 py-3 font-wide text-[11px] font-semibold tracking-wider text-[#303C6C] md:justify-self-end"
+                className="w-full justify-self-center rounded-full bg-[#F4976C] px-6 py-3 font-wide text-[11px] font-semibold tracking-wider text-[#303C6C] sm:w-auto md:justify-self-end"
               >
                 SHOP THIS LOOK{' '}
                 <span className="ml-2 font-mono font-normal text-[#303C6C]/80">
@@ -338,7 +339,7 @@ export default function App() {
             transition={{ duration: 0.22 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 left-1/2 z-[60] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl"
           >
             <span className="truncate font-mono text-[11px]">{toast.message}</span>
             <button

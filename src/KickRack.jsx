@@ -37,18 +37,30 @@ export default function KickRack({
     if (category === 'running-shoes') {
       // When Running Shoes category is selected, show all running shoes
       filtered = baseFiltered.filter((k) => k.category === 'running-shoes')
+    } else if (category === 'converse') {
+      // When Converse category is selected, show all converse products
+      filtered = baseFiltered.filter((k) => k.category === 'converse')
     } else if (category === 'kicks' || category === 'all') {
-      // In Kicks section default view: show only 1 running shoe,
+      // Default Kicks rack view: show only 1 featured running shoe and 1 featured converse,
       // but keep other kick products visible
       const runningShoes = baseFiltered.filter((k) => k.category === 'running-shoes')
-      if (runningShoes.length > 0) {
+      const converseItems = baseFiltered.filter((k) => k.category === 'converse')
+      let result
+      if (runningShoes.length > 0 && converseItems.length > 0) {
+        // Show first running shoe and first converse, rest of kicks
+        result = [runningShoes[0], converseItems[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes' && k.category !== 'converse')]
+      } else if (runningShoes.length > 0) {
         // Keep only the first running shoe, add back other kicks
-        filtered = [runningShoes[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes')]
+        result = [runningShoes[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes')]
+      } else if (converseItems.length > 0) {
+        // Show only the first converse product
+        result = [converseItems[0], ...baseFiltered.filter((k) => k.category !== 'converse')]
       } else {
-        filtered = baseFiltered
+        result = baseFiltered
       }
+      filtered = result
     } else {
-      // For specific categories (converse, nike, etc.), filter normally
+      // For other specific categories (nike, puma, etc.), filter normally
       filtered = baseFiltered.filter((k) => k.category === category)
     }
 

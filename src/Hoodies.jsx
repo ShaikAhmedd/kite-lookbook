@@ -1,32 +1,34 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { SUPERPOWERS } from './superpowers.js'
-import { filterBySearch } from './search.js'
-import { formatRupees, superpowerKey, superpowerToCartEntry } from './catalog.js'
-import SuperpowerProductPage from './SuperpowerProductPage.jsx'
+import { HOODIES } from './hoodies.js'
+import { applyFilters } from './filters.js'
+import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
+import HoodieProductPage from './HoodieProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
-const TICKER = 'SUPERPOWERS · KITE STUDIO · FIVE EDITIONS · '
+const TICKER = 'HOODIES · KITE STUDIO · FIVE EDITIONS · '
 
-export default function Superpowers({
+export default function Hoodies({
   bagQtyByKey,
   onAdd,
   search,
-  onClearSearch,
-  requestedSuperpower,
-  onClearRequestedSuperpower,
+  size,
+  priceRange,
+  onClearFilters,
+  requestedHoodie,
+  onClearRequestedHoodie,
 }) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
-  const visibleSuperpowers = useMemo(() => filterBySearch(SUPERPOWERS, search || ''), [search])
-  const count = visibleSuperpowers.length
+  const visibleHoodies = useMemo(() => applyFilters(HOODIES, { search, size, priceRange }), [search, size, priceRange])
+  const count = visibleHoodies.length
 
   useEffect(() => {
-    if (requestedSuperpower) {
-      setActive(requestedSuperpower)
-      onClearRequestedSuperpower?.()
+    if (requestedHoodie) {
+      setActive(requestedHoodie)
+      onClearRequestedHoodie?.()
     }
-  }, [requestedSuperpower, onClearRequestedSuperpower])
+  }, [requestedHoodie, onClearRequestedHoodie])
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setActive(null)
@@ -43,16 +45,16 @@ export default function Superpowers({
     }
   }, [active])
 
-  const activeIndex = active ? SUPERPOWERS.findIndex((p) => p.id === active.id) : -1
+  const activeIndex = active ? HOODIES.findIndex((p) => p.id === active.id) : -1
 
   return (
     <section
-      id="superpowers"
-      aria-label="Superpowers"
-      className="relative flex flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
+      id="hoodies"
+      aria-label="Hoodies"
+      className="relative flex scroll-mt-12 flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
     >
       <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
-      <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[16%] select-none text-center">SUPERPOWERS</div>
+      <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[16%] select-none text-center">HOODIES</div>
 
       <div aria-hidden className="relative z-20 flex overflow-hidden border-b-2 border-[#1C2444] bg-[#F4976C] py-1.5 text-[#1C2444]">
         <div className="rack-marquee flex w-max font-mono text-[10px] font-bold tracking-[0.22em] whitespace-nowrap">
@@ -63,9 +65,9 @@ export default function Superpowers({
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 px-4 pt-5 sm:gap-3 sm:px-5 sm:pt-6 md:px-10">
         <div>
-          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // SUPERPOWERS · {pad(count)} EDITIONS</p>
+          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // HOODIES · {pad(count)} EDITIONS</p>
           <h2 className="font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
-            Superpowers<span className="text-[#B4DFE5]">.</span>
+            Hoodies<span className="text-[#B4DFE5]">.</span>
           </h2>
         </div>
         <div className="flex items-center gap-4">
@@ -78,15 +80,17 @@ export default function Superpowers({
       </div>
 
       <div className="relative z-10 flex flex-1 items-center justify-center px-3 py-5 sm:px-4 sm:py-6 md:min-h-[500px] md:px-10 md:py-8">
-        {visibleSuperpowers.length === 0 ? (
+        {visibleHoodies.length === 0 ? (
           <div className="max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">SUPERPOWERS // 0 MATCHES</p>
-            <p className="mt-2 font-wide text-lg font-semibold uppercase">No editions match “{search.trim()}”</p>
-            <p className="mt-1 text-xs text-[#B4DFE5]">Try “hoodie”, “harry potter”, “spiderman”, or “doomdays”.</p>
-            {onClearSearch && (
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">HOODIES // 0 MATCHES</p>
+            <p className="mt-2 font-wide text-lg font-semibold uppercase">
+              {search.trim() ? `No editions match “${search.trim()}”` : 'No editions match your filters'}
+            </p>
+            <p className="mt-1 text-xs text-[#B4DFE5]">Try another size or price range, or search “hoodie”, “harry potter”, “spiderman”, or “doomdays”.</p>
+            {onClearFilters && (
               <button
                 type="button"
-                onClick={onClearSearch}
+                onClick={onClearFilters}
                 className="mt-5 bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#1C2444]"
               >
                 Show all editions
@@ -95,8 +99,8 @@ export default function Superpowers({
           </div>
         ) : (
           <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
-            {visibleSuperpowers.map((item, i) => {
-              const qty = bagQtyByKey[superpowerKey(item)] ?? 0
+            {visibleHoodies.map((item, i) => {
+              const qty = bagQtyByKey[hoodieKey(item)] ?? 0
               return (
                 <div
                   key={item.id}
@@ -128,7 +132,7 @@ export default function Superpowers({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onAdd(superpowerToCartEntry(item, sizeChoice[item.id]))}
+                    onClick={() => onAdd(hoodieToCartEntry(item, sizeChoice[item.id]))}
                     aria-label={`Add ${item.name} to bag`}
                     className={`border-t border-[#FBE8A6]/15 px-3 py-2.5 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors md:py-2 ${
                       qty > 0
@@ -147,7 +151,7 @@ export default function Superpowers({
 
       <div className="relative z-20 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 md:px-10">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.16em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.2em]">
-          <span>SUPERPOWERS // {pad(count)} EDITIONS</span>
+          <span>HOODIES // {pad(count)} EDITIONS</span>
           <span className="text-[#D2FDFF]">
             <span className="md:hidden">TAP A CARD FOR DETAILS ↗</span>
             <span className="hidden md:inline">CLICK A CARD FOR THE FULL PRODUCT PAGE ↗</span>
@@ -157,7 +161,7 @@ export default function Superpowers({
 
       <AnimatePresence mode="wait">
         {active && (
-          <SuperpowerProductPage
+          <HoodieProductPage
             item={active}
             index={activeIndex}
             bagQtyByKey={bagQtyByKey}

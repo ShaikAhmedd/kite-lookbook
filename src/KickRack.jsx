@@ -1,49 +1,75 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import gsap from 'gsap'
-import { SHOES } from './shoes.js'
-import { filterBySearch } from './search.js'
-import { formatRupees, shoeKey, shoeToCartEntry } from './catalog.js'
-import ShoeProductPage from './ShoeProductPage.jsx'
+import { KICKS } from './kicks.js'
+import { applyFilters } from './filters.js'
+import { formatRupees, kickKey, kickToCartEntry } from './catalog.js'
+import KickProductPage from './KickProductPage.jsx'
 
-const TICKER = 'DROP 01 // 07 PAIRS ON THE RACK // NO RESTOCKS // PAN INDIA DELIVERY // WEAR THEM OUT // '
 const pad = (n) => String(n).padStart(2, '0')
+const TICKER = `DROP 01 // ${pad(KICKS.length)} KICKS ON THE RACK // NO RESTOCKS // PAN INDIA DELIVERY // WEAR THEM OUT // `
 
-export default function ShoeRack({
+export default function KickRack({
+  category,
   bagQtyByKey,
   onAdd,
   search,
-  onClearSearch,
-  requestedShoe,
-  onClearRequestedShoe,
+  size,
+  priceRange,
+  onClearFilters,
+  requestedKick,
+  onClearRequestedKick,
 }) {
   const root = useRef(null)
   const leaveTimer = useRef(null)
   const [hovered, setHovered] = useState(null)
   const [keyboard, setKeyboard] = useState(null)
-  const [activeShoeId, setActiveShoeId] = useState(null)
+  const [activeKickId, setActiveKickId] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
   const [cols, setCols] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 4 : 2
   )
 
-  const visibleShoes = useMemo(() => filterBySearch(SHOES, search || ''), [search])
+  const visibleKicks = useMemo(() => {
+    const baseFiltered = applyFilters(KICKS, { search, size, priceRange })
+
+    let filtered
+    if (category === 'running-shoes') {
+      // When Running Shoes category is selected, show all running shoes
+      filtered = baseFiltered.filter((k) => k.category === 'running-shoes')
+    } else if (category === 'kicks' || category === 'all') {
+      // In Kicks section default view: show only 1 running shoe,
+      // but keep other kick products visible
+      const runningShoes = baseFiltered.filter((k) => k.category === 'running-shoes')
+      if (runningShoes.length > 0) {
+        // Keep only the first running shoe, add back other kicks
+        filtered = [runningShoes[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes')]
+      } else {
+        filtered = baseFiltered
+      }
+    } else {
+      // For specific categories (converse, nike, etc.), filter normally
+      filtered = baseFiltered.filter((k) => k.category === category)
+    }
+
+    return filtered
+  }, [category, search, size, priceRange])
   const activeIndex = hovered ?? keyboard
-  const shoe = activeIndex === null ? null : visibleShoes[activeIndex] ?? null
-  const activeShoe = activeShoeId ? SHOES.find((s) => s.id === activeShoeId) ?? null : null
-  const activeShoeIndex = activeShoe ? SHOES.findIndex((s) => s.id === activeShoe.id) : -1
+  const kick = activeIndex === null ? null : visibleKicks[activeIndex] ?? null
+  const activeKick = activeKickId ? KICKS.find((k) => k.id === activeKickId) ?? null : null
+  const activeKickIndex = activeKick ? KICKS.findIndex((k) => k.id === activeKick.id) : -1
 
   useEffect(() => {
     setHovered(null)
     setKeyboard(null)
-  }, [search])
+  }, [category, search, size, priceRange])
 
   useEffect(() => {
-    if (requestedShoe) {
-      setActiveShoeId(requestedShoe.id)
-      onClearRequestedShoe?.()
+    if (requestedKick) {
+      setActiveKickId(requestedKick.id)
+      onClearRequestedKick?.()
     }
-  }, [requestedShoe, onClearRequestedShoe])
+  }, [requestedKick, onClearRequestedKick])
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
@@ -53,7 +79,7 @@ export default function ShoeRack({
   }, [])
 
   const shelves = []
-  for (let i = 0; i < visibleShoes.length; i += cols) shelves.push(visibleShoes.slice(i, i + cols))
+  for (let i = 0; i < visibleKicks.length; i += cols) shelves.push(visibleKicks.slice(i, i + cols))
   const gridCols = cols === 4 ? 'grid-cols-4 md:gap-x-8' : 'grid-cols-2 gap-x-2'
 
   useEffect(() => {
@@ -74,20 +100,20 @@ export default function ShoeRack({
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') setActiveShoeId(null)
+      if (e.key === 'Escape') setActiveKickId(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   useEffect(() => {
-    if (!activeShoeId) return
+    if (!activeKickId) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = prev
     }
-  }, [activeShoeId])
+  }, [activeKickId])
 
   const cancelLeave = () => {
     if (leaveTimer.current) clearTimeout(leaveTimer.current)
@@ -112,12 +138,12 @@ export default function ShoeRack({
     onClick: () => {
       cancelLeave()
       setHovered(idx)
-      setActiveShoeId(item.id)
+      setActiveKickId(item.id)
     },
   })
 
   return (
-    <section id="shoes" ref={root} aria-label="Shoe rack" className="relative flex flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,780px)]">
+    <section id="kicks" ref={root} aria-label="Kick rack" className="relative flex min-h-[100dvh] scroll-mt-24 flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,780px)]">
       <div aria-hidden className="rack-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[24%] select-none text-center">KICKS</div>
 
@@ -130,7 +156,7 @@ export default function ShoeRack({
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 px-4 pt-5 sm:gap-3 sm:px-5 md:px-10">
         <div>
-          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // FOOTWEAR ARCHIVE · {pad(visibleShoes.length)} PAIRS</p>
+          <p className="font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5] sm:text-[10px] sm:tracking-[0.28em]">KITE // KICKS ARCHIVE · {pad(visibleKicks.length)} PAIRS</p>
           <h2 className="font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">The kick rack<span className="text-[#B4DFE5]">.</span></h2>
         </div>
         <div className="flex items-center gap-4">
@@ -143,18 +169,20 @@ export default function ShoeRack({
       </div>
 
       <div className="relative flex flex-1 items-center justify-center px-2.5 pt-8 pb-8 sm:px-4 md:min-h-[540px] md:px-8 md:pt-3">
-        {visibleShoes.length === 0 ? (
+        {visibleKicks.length === 0 ? (
           <div className="relative z-10 max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">FOOTWEAR // 0 MATCHES</p>
-            <p className="mt-2 font-wide text-lg font-semibold uppercase">No shoes match “{search.trim()}”</p>
-            <p className="mt-1 text-xs text-[#B4DFE5]">Try “adidas”, “nike”, “boot”, or “oxford”.</p>
-            {onClearSearch && (
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">KICKS // 0 MATCHES</p>
+            <p className="mt-2 font-wide text-lg font-semibold uppercase">
+              {search.trim() ? `No kicks match “${search.trim()}”` : 'No kicks match your filters'}
+            </p>
+            <p className="mt-1 text-xs text-[#B4DFE5]">Try another size or price range, or search “running shoes”, “nike”, “boot”, “crocs”, or “oxford”.</p>
+            {onClearFilters && (
               <button
                 type="button"
-                onClick={onClearSearch}
+                onClick={onClearFilters}
                 className="mt-5 bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#1C2444]"
               >
-                Show all pairs
+                Show all kicks
               </button>
             )}
           </div>
@@ -175,10 +203,11 @@ export default function ShoeRack({
                     return (
                       <button
                         key={item.id}
+                        id={`kicks-${item.category}`}
                         type="button"
                         aria-label={`${item.brand} ${item.name}, ${formatRupees(item.price)}`}
                         {...bind(idx, item)}
-                        className={`relative flex h-[clamp(112px,17vh,175px)] flex-col items-center justify-end pt-8 transition-[opacity,filter] duration-300 md:h-[clamp(140px,23vh,240px)] ${isActive ? 'z-30' : 'z-10'} ${dimmed ? 'opacity-40 saturate-50' : 'opacity-100'}`}
+                        className={`relative flex h-[clamp(112px,17vh,175px)] scroll-mt-24 flex-col items-center justify-end pt-8 transition-[opacity,filter] duration-300 md:h-[clamp(140px,23vh,240px)] ${isActive ? 'z-30' : 'z-10'} ${dimmed ? 'opacity-40 saturate-50' : 'opacity-100'}`}
                       >
                         {isActive && (
                           <span className="rack-tag absolute top-0 left-1/2 z-30 rounded-sm px-3 py-1 font-wide text-[10px] font-semibold uppercase whitespace-nowrap">
@@ -189,7 +218,7 @@ export default function ShoeRack({
                           src={item.image}
                           alt={`${item.brand} ${item.name}`}
                           draggable="false"
-                          className={`rack-shoe h-full w-full object-contain object-bottom ${isActive ? 'rack-shoe-active' : ''}`}
+                          className={`rack-kick h-full w-full object-contain object-bottom ${isActive ? 'rack-kick-active' : ''}`}
                         />
                       </button>
                     )
@@ -200,7 +229,7 @@ export default function ShoeRack({
                 <div className={`grid gap-x-2 ${gridCols}`}>
                   {shelf.map((item, col) => (
                     <div key={item.id} className="rack-plaque flex items-center justify-between gap-2 px-2 py-1.5 font-mono text-[9px] tracking-[0.16em] uppercase">
-                      <span className="truncate">{item.brand}</span>
+                      <span className="truncate">{item.categoryLabel}</span>
                       <span className="text-[#B4DFE5]">{pad(row * cols + col + 1)}</span>
                     </div>
                   ))}
@@ -216,28 +245,28 @@ export default function ShoeRack({
         onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
         className="relative z-30 border-t-2 border-[#FBE8A6] bg-[#1C2444] px-4 py-3.5 sm:px-5 sm:py-4 md:px-10"
       >
-        <div key={shoe?.id ?? 'idle'} className="rack-detail mx-auto grid max-w-[1320px] gap-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
-          {shoe ? (
+        <div key={kick?.id ?? 'idle'} className="rack-detail mx-auto grid max-w-[1320px] gap-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
+          {kick ? (
             <>
               <div className="min-w-0">
                 <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">
-                  {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(visibleShoes.length)}
+                  {kick.categoryLabel.toUpperCase()} · {kick.tag.toUpperCase()} · {pad(activeIndex + 1)}/{pad(visibleKicks.length)}
                 </p>
-                <h3 className="font-wide text-xl font-semibold tracking-tight uppercase md:text-2xl">{shoe.name}</h3>
-                <p className="mt-1 max-w-xl text-xs text-[#B4DFE5]">{shoe.note}</p>
+                <h3 className="font-wide text-xl font-semibold tracking-tight uppercase md:text-2xl">{kick.name}</h3>
+                <p className="mt-1 max-w-xl text-xs text-[#B4DFE5]">{kick.note}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">UK</span>
-                {shoe.sizes.map((s) => {
-                  const selected = sizeChoice[shoe.id] ?? shoe.sizes[2]
+                {kick.sizes.map((s) => {
+                  const selected = sizeChoice[kick.id] ?? kick.sizes[2]
                   return (
                     <button
                       key={s}
                       type="button"
                       aria-label={`UK size ${s}`}
                       aria-pressed={selected === s}
-                      onClick={() => setSizeChoice((old) => ({ ...old, [shoe.id]: s }))}
+                      onClick={() => setSizeChoice((old) => ({ ...old, [kick.id]: s }))}
                       className={`h-9 w-9 border-2 font-mono text-xs font-bold transition-colors ${selected === s ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]' : 'border-[#FBE8A6]/25 bg-[#FBE8A6]/5 text-[#FBE8A6] hover:border-[#B4DFE5]'}`}
                     >
                       {s}
@@ -247,21 +276,21 @@ export default function ShoeRack({
               </div>
 
               <div className="flex items-center justify-between gap-4 md:justify-end">
-                <span className="font-wide text-xl font-semibold text-[#D2FDFF] md:text-2xl">{formatRupees(shoe.price)}</span>
+                <span className="font-wide text-xl font-semibold text-[#D2FDFF] md:text-2xl">{formatRupees(kick.price)}</span>
                 <button
                   type="button"
-                  onClick={() => onAdd(shoeToCartEntry(shoe, sizeChoice[shoe.id]))}
+                  onClick={() => onAdd(kickToCartEntry(kick, sizeChoice[kick.id]))}
                   className="border-2 border-[#303C6C]/40 bg-[#F4976C] px-5 py-3 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[3px_3px_0_#B4DFE5] transition-transform hover:-translate-y-0.5"
                 >
-                  {(bagQtyByKey[shoeKey(shoe)] ?? 0) > 0
-                    ? `In Bag (${bagQtyByKey[shoeKey(shoe)]}) · +1`
+                  {(bagQtyByKey[kickKey(kick)] ?? 0) > 0
+                    ? `In Bag (${bagQtyByKey[kickKey(kick)]}) · +1`
                     : 'Add to Bag 🛒'}
                 </button>
               </div>
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">SHOE RACK // {pad(visibleShoes.length)} PAIRS</p>
+              <p className="font-mono text-[10px] tracking-[0.24em] text-[#B4DFE5]">KICK RACK // {pad(visibleKicks.length)} PAIRS</p>
               <p className="font-wide text-xs font-semibold tracking-tight uppercase sm:text-sm md:text-base">
                 <span className="md:hidden">Tap any pair for sizes &amp; details</span>
                 <span className="hidden md:inline">Hover to inspect · click a pair for the full product page</span>{' '}
@@ -273,16 +302,16 @@ export default function ShoeRack({
       </div>
 
       <AnimatePresence mode="wait">
-        {activeShoe && (
-          <ShoeProductPage
-            shoe={activeShoe}
-            index={activeShoeIndex}
+        {activeKick && (
+          <KickProductPage
+            kick={activeKick}
+            index={activeKickIndex}
             bagQtyByKey={bagQtyByKey}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}
-            onSelect={(selected) => setActiveShoeId(selected.id)}
-            onClose={() => setActiveShoeId(null)}
+            onSelect={(selected) => setActiveKickId(selected.id)}
+            onClose={() => setActiveKickId(null)}
           />
         )}
       </AnimatePresence>

@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion'
-import { SUPERPOWERS } from './superpowers.js'
-import { formatRupees, superpowerKey, superpowerToCartEntry } from './catalog.js'
+import { KICKS } from './kicks.js'
+import { formatRupees, kickKey, kickToCartEntry } from './catalog.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
-export default function SuperpowerProductPage({
-  item,
+export default function KickProductPage({
+  kick,
   index,
   bagQtyByKey,
   sizeChoice,
@@ -14,15 +14,15 @@ export default function SuperpowerProductPage({
   onSelect,
   onClose,
 }) {
-  const selected = sizeChoice[item.id] ?? item.sizes[2]
-  const qtyInBag = bagQtyByKey[superpowerKey(item)] ?? 0
-  const others = SUPERPOWERS.filter((p) => p.id !== item.id).slice(0, 3)
+  const selected = sizeChoice[kick.id] ?? kick.sizes[2]
+  const qtyInBag = bagQtyByKey[kickKey(kick)] ?? 0
+  const others = KICKS.filter((k) => k.id !== kick.id).slice(0, 3)
 
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.name} product page`}
+      aria-label={`${kick.brand} ${kick.name} product page`}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 24 }}
@@ -35,13 +35,13 @@ export default function SuperpowerProductPage({
           onClick={onClose}
           className="py-1 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors hover:text-[#B4DFE5]"
         >
-          ← Back to superpowers
+          ← Back to rack
         </button>
         <p className="hidden font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5] md:block">
-          KITE / SUPERPOWERS / {item.name.toUpperCase()}
+          KITE / KICKS / {kick.categoryLabel.toUpperCase()} / {kick.name.toUpperCase()}
         </p>
         <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-          {pad(index + 1)} / {pad(SUPERPOWERS.length)}
+          {pad(index + 1)} / {pad(KICKS.length)}
         </span>
       </div>
 
@@ -53,29 +53,29 @@ export default function SuperpowerProductPage({
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(244,151,108,0.12),transparent_60%)]"
             />
             <span className="absolute top-3 left-3 font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] sm:top-4 sm:left-4 sm:text-[10px] sm:tracking-[0.24em]">
-              DROP 04 · SUPERPOWERS
+              DROP 01 · KICKS ARCHIVE
             </span>
             <img
-              key={item.id}
-              src={item.image}
-              alt={item.name}
+              key={kick.id}
+              src={kick.image}
+              alt={`${kick.brand} ${kick.name}`}
               className="relative max-h-full w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)] md:max-h-[68vh]"
             />
           </div>
 
-          <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
-            {SUPERPOWERS.map((p) => (
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-8 md:overflow-visible md:pb-0">
+            {KICKS.map((k) => (
               <button
-                key={p.id}
+                key={k.id}
                 type="button"
-                aria-label={`View ${p.name}`}
-                aria-current={p.id === item.id}
-                onClick={() => onSelect(p)}
-                className={`flex aspect-square items-center justify-center border bg-[#3B487E] p-1 transition-colors ${
-                  p.id === item.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
+                aria-label={`View ${k.brand} ${k.name}`}
+                aria-current={k.id === kick.id}
+                onClick={() => onSelect(k)}
+                className={`flex h-12 w-12 shrink-0 items-center justify-center border bg-[#3B487E] p-1 transition-colors md:aspect-square md:h-auto md:w-auto ${
+                  k.id === kick.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
                 }`}
               >
-                <img src={p.image} alt="" className="h-full w-full object-contain" />
+                <img src={k.image} alt="" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>
@@ -84,36 +84,36 @@ export default function SuperpowerProductPage({
         <div className="flex flex-col gap-5 sm:gap-6">
           <div>
             <p className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5] sm:tracking-[0.26em]">
-              KITE STUDIO · {item.tag.toUpperCase()}
+              KITE STUDIO · {kick.categoryLabel.toUpperCase()} · {kick.tag.toUpperCase()}
             </p>
             <h1 className="mt-2 font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
-              {item.name}
+              {kick.name}
             </h1>
-            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(item.price)}</p>
+            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(kick.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
           </div>
 
-          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{item.note}</p>
+          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{kick.note}</p>
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-                SELECT SIZE
+                SELECT SIZE (UK)
               </span>
               <span className="font-mono text-[10px] text-[#B4DFE5]">
-                TRUE TO SIZE · RELAXED FIT
+                {pad(kick.sizes.length)} SIZES AVAILABLE
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {item.sizes.map((s) => (
+              {kick.sizes.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  aria-label={`Size ${s}`}
+                  aria-label={`UK size ${s}`}
                   aria-pressed={selected === s}
-                  onClick={() => onSize(item.id, s)}
+                  onClick={() => onSize(kick.id, s)}
                   className={`h-11 w-11 border-2 font-mono text-xs font-bold transition-colors ${
                     selected === s
                       ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]'
@@ -128,22 +128,22 @@ export default function SuperpowerProductPage({
 
           <button
             type="button"
-            onClick={() => onAdd(superpowerToCartEntry(item, selected))}
+            onClick={() => onAdd(kickToCartEntry(kick, selected))}
             className="flex w-full items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
           >
             <span className="truncate">
               {qtyInBag > 0
-                ? `In Bag (${qtyInBag}) · Add ${selected}`
-                : `Add ${selected} to Bag 🛒`}
+                ? `In Bag (${qtyInBag}) · Add UK ${selected}`
+                : `Add UK ${selected} to Bag 🛒`}
             </span>
-            <span className="shrink-0 font-mono">{formatRupees(item.price)}</span>
+            <span className="shrink-0 font-mono">{formatRupees(kick.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
             {[
-              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual size for an easy layered fit, or size down for a closer cut.'],
-              ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
-              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
+              ['Fit & Sizing', 'True to UK sizing. If you are between sizes or wear thicker socks, go up half a size for a roomier fit.'],
+              ['Care', 'Wipe clean with a soft, damp cloth. Air dry away from direct heat and use a neutral cleaner to protect the finish.'],
+              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pairs with original packaging intact.'],
             ].map(([title, body]) => (
               <details key={title} className="group border-b border-[#FBE8A6]/15 py-3.5">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase">
@@ -157,23 +157,23 @@ export default function SuperpowerProductPage({
 
           <div className="border-t border-[#FBE8A6]/15 pt-5">
             <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-              MORE FROM SUPERPOWERS
+              MORE FROM THE RACK
             </p>
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              {others.map((p) => (
+              {others.map((k) => (
                 <button
-                  key={p.id}
+                  key={k.id}
                   type="button"
-                  onClick={() => onSelect(p)}
+                  onClick={() => onSelect(k)}
                   className="group border border-[#FBE8A6]/15 bg-[#3B487E] p-2 text-left transition-colors hover:border-[#B4DFE5]"
                 >
                   <div className="flex aspect-square items-center justify-center">
-                    <img src={p.image} alt={p.name} className="h-full w-full object-contain" />
+                    <img src={k.image} alt={`${k.brand} ${k.name}`} className="h-full w-full object-contain" />
                   </div>
                   <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
-                    {p.name}
+                    {k.name}
                   </p>
-                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(p.price)}</p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(k.price)}</p>
                 </button>
               ))}
             </div>

@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from './Navbar.jsx'
+import FilterBar from './FilterBar.jsx'
 import Carousel from './Carousel.jsx'
 import ShopView from './ShopView.jsx'
-import ShoeRack from './ShoeRack.jsx'
+import KickRack from './KickRack.jsx'
 import JacketCarousel from './JacketCarousel.jsx'
-import Superpowers from './Superpowers.jsx'
+import Hoodies from './Hoodies.jsx'
 import CartDrawer from './CartDrawer.jsx'
 import { LOOKS } from './looks.js'
-import { filterBySearch } from './search.js'
+import { filterLooks, isKickCategory, sectionForCategory } from './filters.js'
 
 const STORAGE_KEY = 'kite-lookbook-bag'
 const COUNT = LOOKS.length
 const pad = (n) => String(n).padStart(2, '0')
+
+function categoryFromHash() {
+  const hash = window.location.hash.replace(/^#/, '')
+  if (hash === 'kicks' || hash === 'looks' || hash === 'jackets' || hash === 'hoodies') return hash
+  const kickId = hash.startsWith('kicks-') ? hash.slice('kicks-'.length) : hash
+  if (isKickCategory(kickId)) return kickId
+  return 'all'
+}
 
 function loadInitialCart() {
   try {
@@ -38,15 +47,18 @@ export default function App() {
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState(categoryFromHash)
+  const [size, setSize] = useState('all')
+  const [priceRange, setPriceRange] = useState('all')
   const [cart, setCart] = useState(loadInitialCart)
   const [cartOpen, setCartOpen] = useState(false)
   const [toast, setToast] = useState(null)
-  const [requestedShoe, setRequestedShoe] = useState(null)
+  const [requestedKick, setRequestedKick] = useState(null)
   const [requestedJacket, setRequestedJacket] = useState(null)
-  const [requestedSuperpower, setRequestedSuperpower] = useState(null)
+  const [requestedHoodie, setRequestedHoodie] = useState(null)
   const toastTimer = useRef(null)
 
-  const visibleLooks = useMemo(() => filterBySearch(LOOKS, search), [search])
+  const visibleLooks = useMemo(() => filterLooks(LOOKS, { search, priceRange }), [search, priceRange])
   const visibleLookIndices = useMemo(
     () => visibleLooks.map((l) => LOOKS.indexOf(l)),
     [visibleLooks]
@@ -158,29 +170,78 @@ export default function App() {
 
   const clearBag = useCallback(() => setCart([]), [])
 
-  const handleSelectSearchResult = useCallback((result) => {
-    const scrollTo = (id) => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+  const activeFilterCount =
+    (search.trim() ? 1 : 0) + (size !== 'all' ? 1 : 0) + (priceRange !== 'all' ? 1 : 0)
 
-    if (result.type === 'look-item') {
-      setActive(result.lookIndex)
-      setOpen(true)
-      scrollTo('looks')
-    } else if (result.type === 'shoe') {
-      setRequestedShoe(result.shoe)
-      scrollTo('shoes')
-    } else if (result.type === 'jacket') {
-      setRequestedJacket(result.jacket)
-      scrollTo('jackets')
-    } else if (result.type === 'superpower') {
-      setRequestedSuperpower(result.item)
-      scrollTo('superpowers')
-    }
+  const clearFilters = useCallback(() => {
+    setSearch('')
+    setCategory('all')
+    setSize('all')
+    setPriceRange('all')
   }, [])
 
+  const scrollToSection = useCallback((id) => {
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, [])
+
+  const handleCategoryChange = useCallback((id) => {
+    setCategory(id)
+    const target = sectionForCategory(id)
+    if (target) scrollToSection(target)
+  }, [scrollToSection])
+
+  const handleNavLink = useCallback((href, e) => {
+    e.preventDefault()
+    const raw = href.replace('#', '')
+    const target = raw.startsWith('kicks-') ? raw.slice('kicks-'.length) : raw
+    if (isKickCategory(target)) {
+      setCategory(target)
+      scrollToSection('kicks')
+    } else if (target === 'looks') {
+      setCategory('all')
+      scrollToSection('looks')
+    } else if (target === 'kicks' || target === 'jackets' || target === 'hoodies') {
+      setCategory(target)
+      scrollToSection(target)
+    } else {
+      scrollToSection(target)
+    }
+  }, [scrollToSection])
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = categoryFromHash()
+      if (next !== 'all') setCategory(next)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const handleSelectSearchResult = useCallback((result) => {
+    if (result.type === 'look-item') {
+      setCategory('looks')
+      setActive(result.lookIndex)
+      setOpen(true)
+      scrollToSection('looks')
+    } else if (result.type === 'kick') {
+      setCategory(result.kick.category)
+      setRequestedKick(result.kick)
+      scrollToSection('kicks')
+    } else if (result.type === 'jacket') {
+      setCategory('jackets')
+      setRequestedJacket(result.jacket)
+      scrollToSection('jackets')
+    } else if (result.type === 'hoodie') {
+      setCategory('hoodies')
+      setRequestedHoodie(result.item)
+      scrollToSection('hoodies')
+    }
+  }, [scrollToSection])
+
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-[#FBE8A6] text-[#303C6C]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#FBE8A6] text-[#303C6C]">
       <section id="looks" className="flex h-dvh min-h-[600px] flex-col overflow-hidden sm:min-h-[560px]">
         <Navbar
           bagCount={bagCount}
@@ -190,6 +251,7 @@ export default function App() {
           onOpenCart={() => setCartOpen(true)}
           onSelectSearchResult={handleSelectSearchResult}
           onQuickAdd={addToCart}
+          onNavLink={handleNavLink}
         />
         <main className="relative flex-1 overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#FFF6DA,#D2FDFF)]">
           <Carousel
@@ -199,7 +261,8 @@ export default function App() {
             onStep={stepActive}
             onOpen={() => setOpen(true)}
             search={search}
-            onClearSearch={() => setSearch('')}
+            priceRange={priceRange}
+            onClearFilters={clearFilters}
           />
 
           <div
@@ -289,36 +352,61 @@ export default function App() {
             onAdd={addToCart}
             onOpenCart={() => setCartOpen(true)}
             onClose={() => setOpen(false)}
+            priceRange={priceRange}
           />
         </main>
       </section>
 
-      <ShoeRack
-        bagQtyByKey={bagQtyByKey}
-        onAdd={addToCart}
-        search={search}
-        onClearSearch={() => setSearch('')}
-        requestedShoe={requestedShoe}
-        onClearRequestedShoe={() => setRequestedShoe(null)}
+      <FilterBar
+        category={category}
+        onCategoryChange={handleCategoryChange}
+        size={size}
+        onSizeChange={setSize}
+        priceRange={priceRange}
+        onPriceRangeChange={setPriceRange}
+        activeFilterCount={activeFilterCount}
+        onClearFilters={clearFilters}
       />
 
-      <JacketCarousel
-        bagQtyByKey={bagQtyByKey}
-        onAdd={addToCart}
-        search={search}
-        onClearSearch={() => setSearch('')}
-        requestedJacket={requestedJacket}
-        onClearRequestedJacket={() => setRequestedJacket(null)}
-      />
+      {(category === 'all' || category === 'kicks' || isKickCategory(category)) && (
+        <KickRack
+          category={category}
+          bagQtyByKey={bagQtyByKey}
+          onAdd={addToCart}
+          search={search}
+          size={size}
+          priceRange={priceRange}
+          onClearFilters={clearFilters}
+          requestedKick={requestedKick}
+          onClearRequestedKick={() => setRequestedKick(null)}
+        />
+      )}
 
-      <Superpowers
-        bagQtyByKey={bagQtyByKey}
-        onAdd={addToCart}
-        search={search}
-        onClearSearch={() => setSearch('')}
-        requestedSuperpower={requestedSuperpower}
-        onClearRequestedSuperpower={() => setRequestedSuperpower(null)}
-      />
+      {(category === 'all' || category === 'jackets') && (
+        <JacketCarousel
+          bagQtyByKey={bagQtyByKey}
+          onAdd={addToCart}
+          search={search}
+          size={size}
+          priceRange={priceRange}
+          onClearFilters={clearFilters}
+          requestedJacket={requestedJacket}
+          onClearRequestedJacket={() => setRequestedJacket(null)}
+        />
+      )}
+
+      {(category === 'all' || category === 'hoodies') && (
+        <Hoodies
+          bagQtyByKey={bagQtyByKey}
+          onAdd={addToCart}
+          search={search}
+          size={size}
+          priceRange={priceRange}
+          onClearFilters={clearFilters}
+          requestedHoodie={requestedHoodie}
+          onClearRequestedHoodie={() => setRequestedHoodie(null)}
+        />
+      )}
 
       <CartDrawer
         open={cartOpen}

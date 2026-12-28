@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion'
-import { SHOES } from './shoes.js'
-import { formatRupees, shoeKey, shoeToCartEntry } from './catalog.js'
+import { HOODIES } from './hoodies.js'
+import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
-export default function ShoeProductPage({
-  shoe,
+export default function HoodieProductPage({
+  item,
   index,
   bagQtyByKey,
   sizeChoice,
@@ -14,15 +14,15 @@ export default function ShoeProductPage({
   onSelect,
   onClose,
 }) {
-  const selected = sizeChoice[shoe.id] ?? shoe.sizes[2]
-  const qtyInBag = bagQtyByKey[shoeKey(shoe)] ?? 0
-  const others = SHOES.filter((s) => s.id !== shoe.id).slice(0, 3)
+  const selected = sizeChoice[item.id] ?? item.sizes[2]
+  const qtyInBag = bagQtyByKey[hoodieKey(item)] ?? 0
+  const others = HOODIES.filter((p) => p.id !== item.id).slice(0, 3)
 
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={`${shoe.brand} ${shoe.name} product page`}
+      aria-label={`${item.name} product page`}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 24 }}
@@ -35,13 +35,13 @@ export default function ShoeProductPage({
           onClick={onClose}
           className="py-1 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors hover:text-[#B4DFE5]"
         >
-          ← Back to rack
+          ← Back to hoodies
         </button>
         <p className="hidden font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5] md:block">
-          KITE / FOOTWEAR / {shoe.brand.toUpperCase()} / {shoe.name.toUpperCase()}
+          KITE / HOODIES / {item.name.toUpperCase()}
         </p>
         <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
-          {pad(index + 1)} / {pad(SHOES.length)}
+          {pad(index + 1)} / {pad(HOODIES.length)}
         </span>
       </div>
 
@@ -53,29 +53,29 @@ export default function ShoeProductPage({
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(244,151,108,0.12),transparent_60%)]"
             />
             <span className="absolute top-3 left-3 font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] sm:top-4 sm:left-4 sm:text-[10px] sm:tracking-[0.24em]">
-              DROP 01 · FOOTWEAR ARCHIVE
+              DROP 04 · HOODIES
             </span>
             <img
-              key={shoe.id}
-              src={shoe.image}
-              alt={`${shoe.brand} ${shoe.name}`}
+              key={item.id}
+              src={item.image}
+              alt={item.name}
               className="relative max-h-full w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)] md:max-h-[68vh]"
             />
           </div>
 
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-7 md:overflow-visible md:pb-0">
-            {SHOES.map((s) => (
+          <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
+            {HOODIES.map((p) => (
               <button
-                key={s.id}
+                key={p.id}
                 type="button"
-                aria-label={`View ${s.brand} ${s.name}`}
-                aria-current={s.id === shoe.id}
-                onClick={() => onSelect(s)}
-                className={`flex h-12 w-12 shrink-0 items-center justify-center border bg-[#3B487E] p-1 transition-colors md:aspect-square md:h-auto md:w-auto ${
-                  s.id === shoe.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
+                aria-label={`View ${p.name}`}
+                aria-current={p.id === item.id}
+                onClick={() => onSelect(p)}
+                className={`flex aspect-square items-center justify-center border bg-[#3B487E] p-1 transition-colors ${
+                  p.id === item.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
                 }`}
               >
-                <img src={s.image} alt="" className="h-full w-full object-contain" />
+                <img src={p.image} alt="" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>
@@ -84,36 +84,36 @@ export default function ShoeProductPage({
         <div className="flex flex-col gap-5 sm:gap-6">
           <div>
             <p className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5] sm:tracking-[0.26em]">
-              KITE STUDIO · {shoe.brand.toUpperCase()} · {shoe.tag.toUpperCase()}
+              KITE STUDIO · {item.tag.toUpperCase()}
             </p>
             <h1 className="mt-2 font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
-              {shoe.name}
+              {item.name}
             </h1>
-            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(shoe.price)}</p>
+            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(item.price)}</p>
             <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
               INCLUSIVE OF ALL TAXES
             </p>
           </div>
 
-          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{shoe.note}</p>
+          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{item.note}</p>
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-                SELECT SIZE (UK)
+                SELECT SIZE
               </span>
               <span className="font-mono text-[10px] text-[#B4DFE5]">
-                {pad(shoe.sizes.length)} SIZES AVAILABLE
+                TRUE TO SIZE · RELAXED FIT
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {shoe.sizes.map((s) => (
+              {item.sizes.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  aria-label={`UK size ${s}`}
+                  aria-label={`Size ${s}`}
                   aria-pressed={selected === s}
-                  onClick={() => onSize(shoe.id, s)}
+                  onClick={() => onSize(item.id, s)}
                   className={`h-11 w-11 border-2 font-mono text-xs font-bold transition-colors ${
                     selected === s
                       ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]'
@@ -128,22 +128,22 @@ export default function ShoeProductPage({
 
           <button
             type="button"
-            onClick={() => onAdd(shoeToCartEntry(shoe, selected))}
+            onClick={() => onAdd(hoodieToCartEntry(item, selected))}
             className="flex w-full items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
           >
             <span className="truncate">
               {qtyInBag > 0
-                ? `In Bag (${qtyInBag}) · Add UK ${selected}`
-                : `Add UK ${selected} to Bag 🛒`}
+                ? `In Bag (${qtyInBag}) · Add ${selected}`
+                : `Add ${selected} to Bag 🛒`}
             </span>
-            <span className="shrink-0 font-mono">{formatRupees(shoe.price)}</span>
+            <span className="shrink-0 font-mono">{formatRupees(item.price)}</span>
           </button>
 
           <div className="border-t border-[#FBE8A6]/15">
             {[
-              ['Fit & Sizing', 'True to UK sizing. If you are between sizes or wear thicker socks, go up half a size for a roomier fit.'],
-              ['Care', 'Wipe clean with a soft, damp cloth. Air dry away from direct heat and use a neutral cleaner to protect the finish.'],
-              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pairs with original packaging intact.'],
+              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual size for an easy layered fit, or size down for a closer cut.'],
+              ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
+              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
             ].map(([title, body]) => (
               <details key={title} className="group border-b border-[#FBE8A6]/15 py-3.5">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase">
@@ -157,23 +157,23 @@ export default function ShoeProductPage({
 
           <div className="border-t border-[#FBE8A6]/15 pt-5">
             <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
-              MORE FROM THE RACK
+              MORE FROM HOODIES
             </p>
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              {others.map((s) => (
+              {others.map((p) => (
                 <button
-                  key={s.id}
+                  key={p.id}
                   type="button"
-                  onClick={() => onSelect(s)}
+                  onClick={() => onSelect(p)}
                   className="group border border-[#FBE8A6]/15 bg-[#3B487E] p-2 text-left transition-colors hover:border-[#B4DFE5]"
                 >
                   <div className="flex aspect-square items-center justify-center">
-                    <img src={s.image} alt={`${s.brand} ${s.name}`} className="h-full w-full object-contain" />
+                    <img src={p.image} alt={p.name} className="h-full w-full object-contain" />
                   </div>
                   <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
-                    {s.name}
+                    {p.name}
                   </p>
-                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(s.price)}</p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(p.price)}</p>
                 </button>
               ))}
             </div>

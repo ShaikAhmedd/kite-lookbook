@@ -1,14 +1,14 @@
 import { LOOKS } from './looks.js'
-import { SHOES } from './shoes.js'
+import { KICKS } from './kicks.js'
 import { JACKETS } from './jackets.js'
-import { SUPERPOWERS } from './superpowers.js'
+import { HOODIES } from './hoodies.js'
 
 export const formatRupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 
 export const lookItemKey = (lookIndex, itemIndex) => `look-${lookIndex}-${itemIndex}`
-export const shoeKey = (shoe) => `shoe-${shoe.id}`
+export const kickKey = (kick) => `kick-${kick.id}`
 export const jacketKey = (jacket) => `jacket-${jacket.id}`
-export const superpowerKey = (item) => `superpower-${item.id}`
+export const hoodieKey = (item) => `hoodie-${item.id}`
 
 export function makeCartEntry({
   baseKey,
@@ -48,15 +48,15 @@ export function lookItemToCartEntry(look, lookIndex, item, itemIndex) {
   })
 }
 
-export function shoeToCartEntry(shoe, size) {
-  const chosen = size ?? shoe.sizes[2] ?? shoe.sizes[0]
+export function kickToCartEntry(kick, size) {
+  const chosen = size ?? kick.sizes[2] ?? kick.sizes[0]
   return makeCartEntry({
-    baseKey: shoeKey(shoe),
-    category: 'Footwear',
-    name: shoe.name,
-    subtitle: `${shoe.brand} · ${shoe.tag}`,
-    price: shoe.price,
-    image: shoe.image,
+    baseKey: kickKey(kick),
+    category: kick.categoryLabel,
+    name: kick.name,
+    subtitle: kick.tag,
+    price: kick.price,
+    image: kick.image,
     size: `UK ${chosen}`,
   })
 }
@@ -74,11 +74,11 @@ export function jacketToCartEntry(jacket, size) {
   })
 }
 
-export function superpowerToCartEntry(item, size) {
+export function hoodieToCartEntry(item, size) {
   const chosen = size ?? item.sizes[2] ?? item.sizes[0]
   return makeCartEntry({
-    baseKey: superpowerKey(item),
-    category: 'Superpowers',
+    baseKey: hoodieKey(item),
+    category: 'Hoodies',
     name: item.name,
     subtitle: item.tag,
     price: item.price,
@@ -125,19 +125,20 @@ export function buildSearchIndex() {
     })
   })
 
-  SHOES.forEach((shoe) => {
+  KICKS.forEach((kick) => {
     results.push({
-      id: shoeKey(shoe),
-      type: 'shoe',
-      sectionId: 'shoes',
-      category: 'Footwear',
-      name: shoe.name,
-      subtitle: `${shoe.brand} · ${shoe.tag}`,
-      price: shoe.price,
-      image: shoe.image,
-      shoe,
-      searchText: `${shoe.brand} ${shoe.name} ${shoe.tag} ${shoe.note} shoe shoes sneaker sneakers kick kicks footwear`.toLowerCase(),
-      toCartEntry: () => shoeToCartEntry(shoe),
+      id: kickKey(kick),
+      type: 'kick',
+      sectionId: 'kicks',
+      category: kick.categoryLabel,
+      kickCategory: kick.category,
+      name: kick.name,
+      subtitle: kick.tag,
+      price: kick.price,
+      image: kick.image,
+      kick,
+      searchText: `${kick.brand} ${kick.name} ${kick.tag} ${kick.categoryLabel} ${kick.note} kick running shoes footwear`.toLowerCase(),
+      toCartEntry: () => kickToCartEntry(kick),
     })
   })
 
@@ -157,19 +158,19 @@ export function buildSearchIndex() {
     })
   })
 
-  SUPERPOWERS.forEach((item) => {
+  HOODIES.forEach((item) => {
     results.push({
-      id: superpowerKey(item),
-      type: 'superpower',
-      sectionId: 'superpowers',
-      category: 'Superpowers',
+      id: hoodieKey(item),
+      type: 'hoodie',
+      sectionId: 'hoodies',
+      category: 'Hoodies',
       name: item.name,
       subtitle: item.tag,
       price: item.price,
       image: item.image,
       item,
-      searchText: `${item.name} ${item.tag} ${item.note} superpower superpowers hoodie tee graphic`.toLowerCase(),
-      toCartEntry: () => superpowerToCartEntry(item),
+      searchText: `${item.name} ${item.tag} ${item.note} hoodie hoodies graphic`.toLowerCase(),
+      toCartEntry: () => hoodieToCartEntry(item),
     })
   })
 

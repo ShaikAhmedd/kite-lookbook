@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRupees, lookThumbStyle } from './catalog.js'
+import { KICK_CATEGORIES } from './kicks.js'
 import { searchCatalog } from './search.js'
 
 const LINKS = [
   { label: 'Looks', href: '#looks' },
-  { label: 'Sneakers', href: '#shoes' },
+  { label: 'Kicks', href: '#kicks', categories: true },
   { label: 'Outerwear', href: '#jackets' },
-  { label: 'Superpowers', href: '#superpowers' },
-  { label: 'Sale', href: '#superpowers', accent: true },
+  { label: 'Hoodies', href: '#hoodies' },
+  { label: 'Sale', href: '#hoodies', accent: true },
 ]
 
 export default function Navbar({
@@ -18,11 +19,14 @@ export default function Navbar({
   onOpenCart,
   onSelectSearchResult,
   onQuickAdd,
+  onNavLink,
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [kicksOpen, setKicksOpen] = useState(false)
   const containerRef = useRef(null)
+  const kicksRef = useRef(null)
   const desktopInputRef = useRef(null)
   const mobileInputRef = useRef(null)
 
@@ -35,12 +39,16 @@ export default function Navbar({
         setDropdownOpen(false)
         setMenuOpen(false)
       }
+      if (kicksRef.current && !kicksRef.current.contains(e.target)) {
+        setKicksOpen(false)
+      }
     }
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setDropdownOpen(false)
         setMobileSearchOpen(false)
         setMenuOpen(false)
+        setKicksOpen(false)
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -73,6 +81,7 @@ export default function Navbar({
     setDropdownOpen(false)
     setMobileSearchOpen(false)
     setMenuOpen(false)
+    setKicksOpen(false)
     onSelectSearchResult(result)
   }
 
@@ -115,17 +124,58 @@ export default function Navbar({
           </button>
           <ul className="hidden gap-4 text-sm font-medium lg:flex">
             {LINKS.map((l) => (
-              <li key={l.label}>
-                <a
-                  href={l.href}
-                  className={
-                    l.accent
-                      ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
-                      : 'transition-colors hover:text-[#F4976C]'
-                  }
-                >
-                  {l.label}
-                </a>
+              <li key={l.label} ref={l.categories ? kicksRef : undefined} className={l.categories ? 'relative' : undefined}>
+                <span className="inline-flex items-center gap-1">
+                  <a
+                    href={l.href}
+                    onClick={(e) => {
+                      setKicksOpen(false)
+                      onNavLink?.(l.href, e)
+                    }}
+                    className={
+                      l.accent
+                        ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
+                        : 'transition-colors hover:text-[#F4976C]'
+                    }
+                  >
+                    {l.label}
+                  </a>
+                  {l.categories && (
+                    <button
+                      type="button"
+                      aria-label="Kicks categories"
+                      aria-expanded={kicksOpen}
+                      onClick={() => setKicksOpen((v) => !v)}
+                      className="font-mono text-[10px] transition-colors hover:text-[#F4976C]"
+                    >
+                      ▾
+                    </button>
+                  )}
+                </span>
+                {l.categories && kicksOpen && (
+                  <div className="absolute top-full left-0 z-50 mt-3 w-56 border-2 border-[#B4DFE5]/40 bg-[#1C2444] p-2 text-[#FBE8A6] shadow-2xl">
+                    <p className="px-2 py-1 font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] uppercase">
+                      Kicks · 8 categories
+                    </p>
+                    <ul>
+                      {KICK_CATEGORIES.map((c) => (
+                        <li key={c.id}>
+                          <a
+                            href={c.href}
+                            onClick={(e) => {
+                              setKicksOpen(false)
+                              onNavLink?.(c.href, e)
+                            }}
+                            className="flex items-center justify-between px-2 py-1.5 font-wide text-[10px] font-semibold tracking-wider uppercase transition-colors hover:bg-[#303C6C] hover:text-[#B4DFE5]"
+                          >
+                            <span>{c.label}</span>
+                            <span aria-hidden className="font-mono text-[9px] text-[#B4DFE5]">↗</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -153,7 +203,7 @@ export default function Navbar({
                 ref={desktopInputRef}
                 type="search"
                 aria-label="Search products"
-                placeholder="Search looks, shoes..."
+                placeholder="Search looks, kicks..."
                 value={search}
                 onFocus={() => trimmed && setDropdownOpen(true)}
                 onChange={(e) => handleInputChange(e.target.value)}
@@ -235,7 +285,10 @@ export default function Navbar({
               <li key={l.label}>
                 <a
                   href={l.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    setMenuOpen(false)
+                    onNavLink?.(l.href, e)
+                  }}
                   className={`flex items-center justify-between py-3 font-wide text-xs font-semibold tracking-wider uppercase ${
                     l.accent ? 'text-[#F4976C]' : 'text-[#FBE8A6]'
                   }`}
@@ -243,6 +296,24 @@ export default function Navbar({
                   <span>{l.label}</span>
                   <span aria-hidden className="font-mono text-[10px] text-[#B4DFE5]">↗</span>
                 </a>
+                {l.categories && (
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1.5 pb-3 pl-2">
+                    {KICK_CATEGORIES.map((c) => (
+                      <li key={c.id}>
+                        <a
+                          href={c.href}
+                          onClick={(e) => {
+                            setMenuOpen(false)
+                            onNavLink?.(c.href, e)
+                          }}
+                          className="font-mono text-[10px] tracking-[0.12em] text-[#B4DFE5] uppercase hover:text-[#F4976C]"
+                        >
+                          {c.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -276,7 +347,7 @@ export default function Navbar({
               ref={mobileInputRef}
               type="search"
               aria-label="Search products"
-              placeholder="Search looks, shoes, jackets..."
+              placeholder="Search looks, kicks, jackets..."
               value={search}
               onFocus={() => trimmed && setDropdownOpen(true)}
               onChange={(e) => handleInputChange(e.target.value)}
@@ -344,7 +415,7 @@ function SearchDropdown({
         <div className="px-4 py-8 text-center">
           <p className="font-wide text-sm font-semibold uppercase">No matches found</p>
           <p className="mt-1 text-xs text-[#B4DFE5]">
-            Try “nike”, “jacket”, “hoodie”, “suit”, or “oxford”.
+            Try “nike”, “crocs”, “jacket”, “hoodie”, “suit”, or “oxford”.
           </p>
         </div>
       ) : (

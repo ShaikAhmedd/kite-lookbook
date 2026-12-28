@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { formatRupees, lookItemKey, lookItemToCartEntry, lookThumbStyle } from './catalog.js'
+import { matchesPrice } from './filters.js'
 
 const ZOOM = 2.2
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
-export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpenCart, onClose }) {
+export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpenCart, onClose, priceRange }) {
   const card = useRef(null)
   const zoom = useRef(null)
   const panel = useRef(null)
@@ -13,8 +14,11 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
   const [hover, setHover] = useState(null)
   const [pinned, setPinned] = useState(null)
   const focus = hover ?? pinned
-  const entries = look.items.map((item, i) => lookItemToCartEntry(look, index, item, i))
-  const total = look.items.reduce((sum, item) => sum + item.price, 0)
+  const visibleItems = look.items
+    .map((item, i) => ({ item, i }))
+    .filter(({ item }) => matchesPrice(item.price, priceRange))
+  const entries = visibleItems.map(({ item, i }) => lookItemToCartEntry(look, index, item, i))
+  const total = visibleItems.reduce((sum, { item }) => sum + item.price, 0)
   const allAdded = entries.every((e) => (bagQtyByKey[e.baseKey] ?? 0) > 0)
 
   useEffect(() => {
@@ -56,7 +60,7 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
         <div ref={card} className="invisible relative aspect-[3/4] w-[min(100cqw,75cqh)] overflow-hidden rounded-2xl bg-[#FFF6DA] shadow-2xl">
           <div ref={zoom} className="absolute inset-0 origin-top-left">
             <img src={look.shot} alt={`${look.word} outfit`} className="h-full w-full object-contain" />
-            {look.items.map((item, i) => (
+            {visibleItems.map(({ item, i }) => (
               <div key={`${index}-${i}`} className="absolute h-0 w-0" style={{ left: `${item.x}%`, top: `${item.y}%` }}>
                 <div data-spot className="relative h-0 w-0">
                   <button
@@ -87,13 +91,13 @@ export default function ShopView({ look, index, open, bagQtyByKey, onAdd, onOpen
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2.5 sm:px-5 sm:pt-5 sm:pb-3">
           <h2 className="font-wide text-base font-semibold sm:text-lg">
-            In this look <span className="font-mono text-[10px] font-normal text-[#B4DFE5]">{look.items.length} PIECES</span>
+            In this look <span className="font-mono text-[10px] font-normal text-[#B4DFE5]">{visibleItems.length} PIECES</span>
           </h2>
           <button ref={closeButton} type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full text-xl hover:bg-[#FBE8A6]/10">✕</button>
         </div>
 
         <ul className="min-h-0 flex-1 overflow-y-auto px-3">
-          {look.items.map((item, i) => {
+          {visibleItems.map(({ item, i }) => {
             const qty = bagQtyByKey[lookItemKey(index, i)] ?? 0
             return (
               <li key={`${index}-${i}`} {...hoverProps(i)} className={`flex items-center gap-3 rounded-xl p-2 ${focus === i ? 'bg-[#F4976C]/25' : ''}`}>

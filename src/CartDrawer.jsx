@@ -144,7 +144,7 @@ export default function CartDrawer({
                   Your bag is empty
                 </h3>
                 <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#B4DFE5]">
-                  Add looks, footwear, outerwear, or Superpowers editions to start building your fit.
+                  Add looks, footwear, outerwear, or hoodies to start building your fit.
                 </p>
                 <button
                   type="button"

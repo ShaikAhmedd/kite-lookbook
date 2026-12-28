@@ -12,6 +12,7 @@ export function filterBySearch(list, search) {
       item.name,
       item.brand,
       item.tag,
+      item.categoryLabel,
       item.note,
       item.word,
       ...(item.items || []).flatMap((i) => [i.name, i.tone]),
@@ -23,7 +24,7 @@ export function filterBySearch(list, search) {
   })
 }
 
-// Searches across all sections (looks, shoes, jackets, superpowers) for live navbar results.
+// Searches across all sections (looks, kicks, jackets, hoodies) for live navbar results.
 export function searchCatalog(query) {
   const q = (query || '').trim().toLowerCase()
   if (!q) return []

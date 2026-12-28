@@ -16,11 +16,11 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body {
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 button, a {
@@ -106,11 +106,11 @@ button, a {
   border: 1px solid #B4DFE5;
   color: #FBE8A6;
 }
-.rack-shoe {
+.rack-kick {
   filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s ease;
 }
-.rack-shoe-active {
+.rack-kick-active {
   transform: translateY(-18px) scale(1.16);
   filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(210, 253, 255, 0.32));
 }
@@ -152,7 +152,7 @@ button, a {
 
 @media (prefers-reduced-motion: reduce) {
   .rack-marquee,
-  .rack-shoe,
+  .rack-kick,
   .rack-tag,
   .rack-detail {
     transition: none !important;

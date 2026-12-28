@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { LOOKS } from './looks.js'
-import { filterBySearch } from './search.js'
+import { filterLooks } from './filters.js'
 
 // Maps a filtered index relative to the active filtered index into a centered offset.
 function offsetOf(pos, activePos, count) {
@@ -13,8 +13,8 @@ function offsetOf(pos, activePos, count) {
   return d
 }
 
-export default function Carousel({ active, open, onSelect, onStep, onOpen, search, onClearSearch }) {
-  const visibleLooks = useMemo(() => filterBySearch(LOOKS, search || ''), [search])
+export default function Carousel({ active, open, onSelect, onStep, onOpen, search, priceRange, onClearFilters }) {
+  const visibleLooks = useMemo(() => filterLooks(LOOKS, { search, priceRange }), [search, priceRange])
   const visibleIndices = useMemo(() => visibleLooks.map((l) => LOOKS.indexOf(l)), [visibleLooks])
   const stage = useRef(null)
   const figures = useRef({})
@@ -121,15 +121,15 @@ export default function Carousel({ active, open, onSelect, onStep, onOpen, searc
             LOOKBOOK // 0 MATCHES
           </p>
           <p className="mt-2 font-wide text-xl font-semibold md:text-2xl">
-            No looks match “{search.trim()}”.
+            {search.trim() ? `No looks match “${search.trim()}”.` : 'No looks match your filters.'}
           </p>
           <p className="mt-1 text-sm text-[#303C6C]/75">
-            Scroll below to see other drops or clear the search filter.
+            Scroll below to see other drops or clear the active filters.
           </p>
-          {onClearSearch && (
+          {onClearFilters && (
             <button
               type="button"
-              onClick={onClearSearch}
+              onClick={onClearFilters}
               className="mt-5 rounded-full bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#303C6C]"
             >
               Show all looks

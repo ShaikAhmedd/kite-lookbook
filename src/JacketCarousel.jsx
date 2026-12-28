@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { JACKETS } from './jackets.js'
-import { filterBySearch } from './search.js'
+import { applyFilters } from './filters.js'
 import { formatRupees } from './catalog.js'
 import JacketProductPage from './JacketProductPage.jsx'
 
@@ -220,7 +220,9 @@ export default function JacketCarousel({
   bagQtyByKey,
   onAdd,
   search,
-  onClearSearch,
+  size,
+  priceRange,
+  onClearFilters,
   requestedJacket,
   onClearRequestedJacket,
 }) {
@@ -231,7 +233,7 @@ export default function JacketCarousel({
   const rotation = useMotionValue(0)
   const isCarouselActive = !active
 
-  const visibleJackets = useMemo(() => filterBySearch(JACKETS, search || ''), [search])
+  const visibleJackets = useMemo(() => applyFilters(JACKETS, { search, size, priceRange }), [search, size, priceRange])
   const useCylinder = visibleJackets.length >= 3
   const step = 360 / Math.max(1, visibleJackets.length)
   const snapAngle = (deg) => Math.round(deg / step) * step
@@ -240,7 +242,7 @@ export default function JacketCarousel({
   useEffect(() => {
     animRef.current?.stop()
     rotation.set(0)
-  }, [search, rotation])
+  }, [search, size, priceRange, rotation])
 
   useEffect(() => () => animRef.current?.stop(), [])
 
@@ -285,7 +287,7 @@ export default function JacketCarousel({
     <section
       id="jackets"
       aria-label="Jacket carousel"
-      className="relative flex min-h-[580px] flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
+      className="relative flex min-h-[580px] scroll-mt-12 flex-col overflow-hidden bg-[#303C6C] text-[#FBE8A6] md:min-h-[max(100dvh,760px)]"
     >
       <div aria-hidden className="jacket-wall pointer-events-none absolute inset-0" />
       <div aria-hidden className="rack-ghost pointer-events-none absolute inset-x-0 top-[18%] select-none text-center">
@@ -332,12 +334,14 @@ export default function JacketCarousel({
         {visibleJackets.length === 0 ? (
           <div className="relative z-10 max-w-md rounded-sm border border-[#FBE8A6]/20 bg-[#1C2444]/85 px-8 py-10 text-center">
             <p className="font-mono text-[10px] tracking-[0.26em] text-[#B4DFE5]">OUTERWEAR // 0 MATCHES</p>
-            <p className="mt-2 font-wide text-lg font-semibold uppercase">No jackets match “{search.trim()}”</p>
-            <p className="mt-1 text-xs text-[#B4DFE5]">Try “bomber”, “parka”, “puffer”, or “denim”.</p>
-            {onClearSearch && (
+            <p className="mt-2 font-wide text-lg font-semibold uppercase">
+              {search.trim() ? `No jackets match “${search.trim()}”` : 'No jackets match your filters'}
+            </p>
+            <p className="mt-1 text-xs text-[#B4DFE5]">Try another size or price range, or search “bomber”, “parka”, “puffer”, or “denim”.</p>
+            {onClearFilters && (
               <button
                 type="button"
-                onClick={onClearSearch}
+                onClick={onClearFilters}
                 className="mt-5 bg-[#F4976C] px-5 py-2.5 font-wide text-[10px] font-semibold tracking-wider uppercase text-[#1C2444]"
               >
                 Show all jackets

@@ -97,7 +97,7 @@ export default function Navbar({
       <p className="truncate bg-[#F4976C] px-3 py-1.5 text-center font-mono text-[9px] tracking-[0.14em] text-[#303C6C] sm:text-[10px] sm:tracking-[0.25em]">
         PAN INDIA DELIVERY · INTERNATIONAL SHIPPING · WHOLESALE ON WHATSAPP
       </p>
-      <nav className="relative grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-3 py-2 text-[#303C6C] backdrop-blur sm:min-h-[80px] sm:px-5 sm:py-2.5 md:px-14">
+      <nav className="relative grid min-h-[84px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-3 py-2.5 text-[#303C6C] backdrop-blur sm:min-h-[96px] sm:px-5 sm:py-3 md:px-14">
         {/* Left: mobile menu button / desktop nav links */}
         <div className="flex items-center">
           <button
@@ -136,7 +136,7 @@ export default function Navbar({
           <img
             src={`${import.meta.env.BASE_URL}logo/logo.png`}
             alt="Kite Studio Store"
-            className="block h-[56px] w-auto max-w-[min(220px,42vw)] object-contain sm:h-[64px] sm:max-w-none"
+            className="block h-14 w-auto max-w-[min(260px,48vw)] shrink-0 object-contain sm:h-16 sm:max-w-none"
             draggable="false"
           />
         </a>

@@ -49,7 +49,7 @@ export const KICKS = [
     price: 3499,
     sizes: ['5', '6', '7', '8', '9'],
     note: 'The timeless court silhouette — canvas upper, vulcanised rubber sole and an easy, lived-in feel.',
-    image: img('Converse2-Photoroom.png'),
+    image: img('Converse/Converse2-Photoroom.png'),
   },
   {
     id: 'converse-alt-1',
@@ -61,7 +61,7 @@ export const KICKS = [
     price: 3499,
     sizes: ['5', '6', '7', '8', '9'],
     note: 'The timeless court silhouette — canvas upper, vulcanised rubber sole and an easy, lived-in feel.',
-    image: img('Converse2-Photoroom.png'),
+    image: img('Converse/Converse2-Photoroom.png'),
   },
   {
     id: 'converse-alt-2',
@@ -73,7 +73,7 @@ export const KICKS = [
     price: 3499,
     sizes: ['5', '6', '7', '8', '9'],
     note: 'The timeless court silhouette — canvas upper, vulcanised rubber sole and an easy, lived-in feel.',
-    image: img('Converse3-Photoroom.png'),
+    image: img('Converse/Converse3-Photoroom.png'),
   },
   {
     id: 'formal',
@@ -162,3 +162,4 @@ export const KICK_CATEGORIES = (function () {
   }
   return result
 })()
+

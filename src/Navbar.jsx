@@ -131,12 +131,14 @@ export default function Navbar({
           </ul>
         </div>
 
-        {/* Center: brand wordmark */}
-        <a href="#looks" className="text-center leading-none">
-          <span className="font-wide text-xl font-semibold sm:text-2xl">kite</span>
-          <span className="block font-mono text-[7px] tracking-[0.28em] text-[#303C6C] sm:text-[8px] sm:tracking-[0.3em]">
-            STUDIO STORE
-          </span>
+        {/* Center: brand logo */}
+        <a href="#looks" className="flex items-center justify-center" aria-label="Kite Studio Store home">
+          <img
+            src={`${import.meta.env.BASE_URL}logo/logo.png`}
+            alt="Kite Studio Store"
+            className="h-9 w-auto object-contain sm:h-11"
+            draggable="false"
+          />
         </a>
 
         {/* Right: search + actions + bag */}

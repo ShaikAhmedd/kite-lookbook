@@ -136,7 +136,7 @@ export default function Navbar({
           <img
             src={`${import.meta.env.BASE_URL}logo/logo.png`}
             alt="Kite Studio Store"
-            className="h-9 w-auto object-contain sm:h-11"
+            className="h-12 w-auto object-contain sm:h-14 md:h-16"
             draggable="false"
           />
         </a>

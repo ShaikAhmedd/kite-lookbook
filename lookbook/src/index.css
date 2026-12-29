@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-wide: "Unbounded", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-cream: #FBE8A6;
+  --color-coral: #F4976C;
+  --color-navy: #303C6C;
+  --color-soft-cyan: #B4DFE5;
+  --color-ice: #D2FDFF;
+  --color-navy-deep: #1C2444;
+  --color-navy-soft: #3B487E;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+button, a {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 99%);
+}
+
+.rack-wall {
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(180, 223, 229, 0.2), transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(244, 151, 108, 0.09), transparent 45%),
+    repeating-linear-gradient(90deg, rgba(251, 232, 166, 0.03) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #364379, #303C6C 72%, #1C2444);
+}
+.rack-ghost {
+  font-family: var(--font-wide);
+  font-weight: 600;
+  font-size: clamp(44px, 16vw, 300px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(210, 253, 255, 0.14);
+}
+.rack-marquee {
+  animation: rack-marquee 26s linear infinite;
+}
+.rack-sticker {
+  background: #FBE8A6;
+  color: #1C2444;
+  border: 2px solid #1C2444;
+  box-shadow: 4px 4px 0 #B4DFE5;
+  padding: 6px 14px;
+  transform: rotate(-4deg);
+}
+.rack-post {
+  z-index: 1;
+  width: 8px;
+  background: linear-gradient(90deg, #111730, #6A7BB0 35%, #344075 70%, #111730);
+  border: 1px solid rgba(251, 232, 166, 0.12);
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 768px) {
+  .rack-post {
+    width: 14px;
+  }
+}
+.rack-beam {
+  z-index: 1;
+  background: linear-gradient(180deg, #56669E, #2A3562);
+  border-bottom: 2px solid #FBE8A6;
+}
+.rack-plank {
+  background:
+    repeating-linear-gradient(90deg, rgba(251, 232, 166, 0.04) 0 60px, rgba(0, 0, 0, 0.08) 60px 120px),
+    linear-gradient(180deg, #47558E 0%, #3B487E 55%, #303C6C 100%);
+  border-top: 1px solid rgba(251, 232, 166, 0.18);
+  box-shadow: 0 14px 20px -8px rgba(0, 0, 0, 0.7);
+}
+.rack-plank::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: repeating-linear-gradient(-45deg, #FBE8A6 0 10px, #1C2444 10px 20px);
+  opacity: 0.85;
+}
+.rack-floor {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75), transparent 70%);
+  filter: blur(8px);
+}
+.rack-plaque {
+  background: #3B487E;
+  border: 1px solid #B4DFE5;
+  color: #FBE8A6;
+}
+.rack-kick {
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s ease;
+}
+.rack-kick-active {
+  transform: translateY(-18px) scale(1.16);
+  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(210, 253, 255, 0.32));
+}
+.rack-tag {
+  background: #FBE8A6;
+  color: #1C2444;
+  border: 2px solid #1C2444;
+  box-shadow: 3px 3px 0 #B4DFE5;
+  animation: rack-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rack-detail {
+  animation: rack-detail-in 0.32s ease both;
+}
+@keyframes rack-marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes rack-pop {
+  from { opacity: 0; transform: translate(-50%, 6px) rotate(-3deg) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) rotate(-3deg) scale(1); }
+}
+@keyframes rack-detail-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.jacket-wall {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(180, 223, 229, 0.2), transparent 55%),
+    radial-gradient(ellipse at 20% 70%, rgba(244, 151, 108, 0.09), transparent 48%),
+    linear-gradient(180deg, #303C6C, #3B487E 50%, #1C2444);
+}
+.jacket-card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  backface-visibility: hidden;
+}
+.jacket-img {
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-marquee,
+  .rack-kick,
+  .rack-tag,
+  .rack-detail {
+    transition: none !important;
+    animation: none !important;
+  }
+}

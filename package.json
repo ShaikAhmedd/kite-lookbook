@@ -1,0 +1,9 @@
+{
+  "name": "kite-lookbook",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix lookbook run dev",
+    "build": "npm --prefix lookbook run build",
+    "preview": "npm --prefix lookbook run preview"
+  }
+}

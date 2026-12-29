@@ -25,8 +25,8 @@ function UserIcon() {
 const LINKS = [
   { label: 'Looks', href: '#looks' },
   { label: 'Kicks', href: '#/kicks', categories: true },
-  { label: 'Outerwear', href: '#/hoodies' },
-  { label: 'Hoodies', href: '#/hoodies' },
+  { label: 'Outerwear', href: '#/outerwear' },
+  { label: 'Hoodies', href: '#/hoodies-catalog' },
   { label: 'Sale', href: '#hoodies', accent: true },
 ]
 

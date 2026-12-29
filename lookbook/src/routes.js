@@ -41,8 +41,11 @@ export function parseRoute(hash = window.location.hash) {
     if (entry) return { type: 'product', slug: entry.slug, entry }
     return { type: 'section', category: 'all', sectionId: 'looks' }
   }
-  if (raw === 'kicks' || raw === 'outerwear' || raw === 'hoodies') {
+  if (raw === 'kicks' || raw === 'outerwear') {
     return { type: 'category', category: raw }
+  }
+  if (raw === 'hoodies-catalog') {
+    return { type: 'category', category: 'hoodies' }
   }
 
   const category = categoryFromHash(hash)

@@ -127,6 +127,12 @@ export default function App() {
 
   // ── Helper callbacks ─────────────────────────────────────────────────────
 
+  const showToast = useCallback((message, action = null) => {
+    clearTimeout(toastTimer.current)
+    setToast({ id: Date.now(), message, action })
+    toastTimer.current = setTimeout(() => setToast(null), 2800)
+  }, [])
+
   const addToCart = useCallback(
     (entriesOrEntry) => {
       const entries = (Array.isArray(entriesOrEntry) ? entriesOrEntry : [entriesOrEntry]).filter(
@@ -162,12 +168,6 @@ export default function App() {
     },
     [showToast, openCart]
   )
-
-  const showToast = useCallback((message, action = null) => {
-    clearTimeout(toastTimer.current)
-    setToast({ id: Date.now(), message, action })
-    toastTimer.current = setTimeout(() => setToast(null), 2800)
-  }, [])
 
   const toggleWishlist = useCallback(
     (type, product) => {

@@ -427,7 +427,7 @@ export default function App() {
     )
   }
 
-  const sectionKicks = category === 'kicks' || isKickCategory(category)
+  const sectionKicks = category === 'all' || category === 'kicks' || isKickCategory(category)
   const sectionJackets = category === 'jackets' || category === 'all'
   const sectionHoodies = category === 'hoodies' || category === 'all'
 

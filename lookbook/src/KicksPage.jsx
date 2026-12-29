@@ -146,7 +146,7 @@ export default function KicksPage({
                           cancelLeave()
                           window.location.hash = `#/product/${item.slug}`
                         }}
-                        className={`relative flex h-[clamp(112px,17vh,175px)] scroll-mt-24 flex-col items-center justify-end pt-8 transition-[opacity,filter] duration-300 md:h-[clamp(140px,23vh,240px)] ${isActive ? 'z-30' : 'z-10'} ${dimmed ? 'opacity-40 saturate-50' : 'opacity-100}'`}
+                        className={`relative flex h-[clamp(112px,17vh,175px)] scroll-mt-24 flex-col items-center justify-end pt-8 transition-[opacity,filter] duration-300 md:h-[clamp(140px,23vh,240px)] ${isActive ? 'z-30' : 'z-10'} ${dimmed ? 'opacity-40 saturate-50' : 'opacity-100'}`}
                       >
                         {isActive && (
                           <span className="rack-tag absolute top-0 left-0 rounded-sm px-3 py-1 font-wide text-[10px] font-semibold uppercase whitespace-nowrap">

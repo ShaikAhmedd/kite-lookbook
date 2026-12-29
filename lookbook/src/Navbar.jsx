@@ -26,7 +26,7 @@ const LINKS = [
   { label: 'Looks', href: '#looks' },
   { label: 'Kicks', href: '#/kicks', categories: true },
   { label: 'Outerwear', href: '#/outerwear' },
-  { label: 'Hoodies', href: '#/hoodies-catalog' },
+  { label: 'Hoodies', href: '#/hoodies' },
   { label: 'Sale', href: '#hoodies', accent: true },
 ]
 
@@ -150,20 +150,33 @@ export default function Navbar({
             {LINKS.map((l) => (
               <li key={l.label} ref={l.categories ? kicksRef : undefined} className={l.categories ? 'relative' : undefined}>
                 <span className="inline-flex items-center gap-1">
-                  <a
-                    href={l.href}
-                    onClick={(e) => {
-                      setKicksOpen(false)
-                      onNavLink?.(l.href, e)
-                    }}
-                    className={
-                      l.accent
-                        ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
-                        : 'transition-colors hover:text-[#F4976C]'
-                    }
-                  >
-                    {l.label}
-                  </a>
+                  {l.label === 'Hoodies' || l.label === 'Outerwear' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setKicksOpen(false)
+                        window.location.hash = l.href
+                      }}
+                      className="transition-colors hover:text-[#F4976C]"
+                    >
+                      {l.label}
+                    </button>
+                  ) : (
+                    <a
+                      href={l.href}
+                      onClick={(e) => {
+                        setKicksOpen(false)
+                        if (l.categories) onNavLink?.(l.href, e)
+                      }}
+                      className={
+                        l.accent
+                          ? 'rounded-full bg-[#F4976C] px-2.5 py-0.5 font-semibold text-[#303C6C]'
+                          : 'transition-colors hover:text-[#F4976C]'
+                      }
+                    >
+                      {l.label}
+                    </a>
+                  )}
                   {l.categories && (
                     <button
                       type="button"
@@ -340,19 +353,33 @@ export default function Navbar({
           <ul className="flex flex-col divide-y divide-[#FBE8A6]/10">
             {LINKS.map((l) => (
               <li key={l.label}>
-                <a
-                  href={l.href}
-                  onClick={(e) => {
-                    setMenuOpen(false)
-                    onNavLink?.(l.href, e)
-                  }}
-                  className={`flex items-center justify-between py-3 font-wide text-xs font-semibold tracking-wider uppercase ${
-                    l.accent ? 'text-[#F4976C]' : 'text-[#FBE8A6]'
-                  }`}
-                >
-                  <span>{l.label}</span>
-                  <span aria-hidden className="font-mono text-[10px] text-[#B4DFE5]">↗</span>
-                </a>
+                {l.label === 'Hoodies' || l.label === 'Outerwear' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      window.location.hash = l.href
+                    }}
+                    className="flex w-full items-center justify-between py-3 text-left font-wide text-xs font-semibold tracking-wider text-[#FBE8A6] uppercase"
+                  >
+                    <span>{l.label}</span>
+                    <span aria-hidden className="font-mono text-[10px] text-[#B4DFE5]">↗</span>
+                  </button>
+                ) : (
+                  <a
+                    href={l.href}
+                    onClick={(e) => {
+                      setMenuOpen(false)
+                      if (l.categories) onNavLink?.(l.href, e)
+                    }}
+                    className={`flex items-center justify-between py-3 font-wide text-xs font-semibold tracking-wider uppercase ${
+                      l.accent ? 'text-[#F4976C]' : 'text-[#FBE8A6]'
+                    }`}
+                  >
+                    <span>{l.label}</span>
+                    <span aria-hidden className="font-mono text-[10px] text-[#B4DFE5]">↗</span>
+                  </a>
+                )}
                 {l.categories && (
                   <ul className="flex flex-wrap gap-x-3 gap-y-1.5 pb-3 pl-2">
                     {KICK_CATEGORIES.map((c) => (

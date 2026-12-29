@@ -7,6 +7,9 @@ import ShopView from './ShopView.jsx'
 import KickRack from './KickRack.jsx'
 import JacketCarousel from './JacketCarousel.jsx'
 import Hoodies from './Hoodies.jsx'
+import HoodiesPage from './HoodiesPage.jsx'
+import KicksPage from './KicksPage.jsx'
+import OuterwearPage from './OuterwearPage.jsx'
 import CartDrawer from './CartDrawer.jsx'
 import WishlistDrawer from './WishlistDrawer.jsx'
 import ProductPage from './ProductPage.jsx'
@@ -104,7 +107,7 @@ export default function App() {
   useEffect(() => {
     const onHashChange = () => {
       const next = parseRoute(window.location.hash)
-      if (next.type !== 'product') {
+      if (next.type !== 'product' && next.type !== 'category') {
         lastSectionHashRef.current = window.location.hash || '#looks'
         setCategory(next.category)
       }
@@ -379,6 +382,8 @@ export default function App() {
 
   // ── Category change from FilterBar ────────────────────────────────────────
   const handleCategoryChange = useCallback((id) => {
+    // Dedicated category links are normal hash anchors; leave those hashes intact.
+    if (typeof id === 'string' && id.startsWith('#/')) return
     setCategory(id)
     const target = sectionForCategory(id)
     if (target) {
@@ -532,7 +537,17 @@ export default function App() {
   // When on a category page, render the dedicated category view.
   if (route.type === 'category' && route.category) {
     const { category } = route
-    const categoryPage = category === 'kicks' ? <KicksPage /> : category === 'outerwear' ? <OuterwearPage /> : category === 'hoodies' ? <HoodiesPage /> : null
+    const categoryProps = {
+      bagQtyByKey,
+      wishlistKeys,
+      onToggleWishlist: toggleWishlist,
+      onAdd: addToCart,
+      search,
+      size,
+      priceRange,
+      onClearFilters: clearFilters,
+    }
+    const categoryPage = category === 'kicks' ? <KicksPage {...categoryProps} /> : category === 'outerwear' ? <OuterwearPage {...categoryProps} /> : category === 'hoodies' ? <HoodiesPage {...categoryProps} /> : null
     if (categoryPage) {
       return (
         <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#1C2444] text-[#FBE8A6]">
@@ -551,7 +566,29 @@ export default function App() {
             onQuickAdd={addToCart}
             onNavLink={handleCategoryChange}
           />
+          <FilterBar
+            category={category === 'outerwear' ? 'jackets' : category}
+            onCategoryChange={handleCategoryChange}
+            size={size}
+            onSizeChange={setSize}
+            priceRange={priceRange}
+            onPriceRangeChange={setPriceRange}
+            activeFilterCount={activeFilterCount}
+            onClearFilters={clearFilters}
+          />
           {categoryPage}
+          <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
+          <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
+          <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} onSuccess={showToast} />
+          <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} wishlistCount={wishlist.length} onOpenWishlist={openWishlist} onNotify={showToast} />
+          <AnimatePresence>
+            {toast && !cartOpen && (
+              <motion.div key={toast.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.22 }} role="status" aria-live="polite" className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl">
+                <span className="truncate font-mono text-[11px]">{toast.message}</span>
+                {toast.action && (<button type="button" onClick={() => { const action = toast.action; setToast(null); action.onClick() }} className="shrink-0 rounded-full bg-[#F4976C] px-3 py-1 font-wide text-[9px] font-semibold tracking-wider uppercase text-[#1C2444]">{toast.action.label}</button>)}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )
     }

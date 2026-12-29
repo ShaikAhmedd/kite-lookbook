@@ -41,13 +41,14 @@ export function parseRoute(hash = window.location.hash) {
     if (entry) return { type: 'product', slug: entry.slug, entry }
     return { type: 'section', category: 'all', sectionId: 'looks' }
   }
-  if (raw === 'kicks' || raw === 'outerwear') {
-    return { type: 'category', category: raw }
+  if (raw === '/kicks' || raw === 'kicks' || raw === '/outerwear' || raw === 'outerwear') {
+    return { type: 'category', category: raw.replace(/^\//, '') }
   }
-  if (raw === 'hoodies-catalog') {
+  if (raw === 'hoodies-catalog' || raw === '/hoodies') {
     return { type: 'category', category: 'hoodies' }
   }
 
   const category = categoryFromHash(hash)
   return { type: 'section', category, sectionId: sectionForCategory(category) ?? 'looks' }
 }
+

@@ -1,11 +1,9 @@
-import { motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { HOODIES } from './hoodies.js'
 import { applyFilters } from './filters.js'
 import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
 import { wishlistKey } from './wishlist.js'
 import WishlistButton from './WishlistButton.jsx'
-import { useIsomorphicLayoutEffect } from './JacketCarousel.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -22,15 +20,6 @@ export default function HoodiesPage({
   const [sizeChoice, setSizeChoice] = useState({})
   const visibleHoodies = useMemo(() => applyFilters(HOODIES, { search, size, priceRange }), [search, size, priceRange])
   const count = visibleHoodies.length
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = useIsomorphicLayoutEffect(() => {
-      // minimal GSAP init for hoodies page
-    }, [])
-    return () => ctx.revert()
-  }, [visibleHoodies.length])
 
   const handleSize = (id, s) => {
     setSizeChoice((old) => ({ ...old, [id]: s }))
@@ -132,7 +121,8 @@ export default function HoodiesPage({
                     onClick={() => onAdd(hoodieToCartEntry(item, sizeChoice[item.id]))}
                     aria-label={`Quick add ${item.name} to bag`}
                     className={`border-t border-[#FBE8A6]/15 px-3 py-2.5 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors md:py-2 ${
-                      qty > 0 ? 'bg-[#B4DFE5] text-[#1C2444]' : 'bg-[#303C6C]/70 text-[#FBE8A6]'`}
+                      qty > 0 ? 'bg-[#B4DFE5] text-[#1C2444]' : 'bg-[#303C6C]/70 text-[#FBE8A6]'}
+                    `}
                   >
                     {qty > 0 ? `In Bag (${qty}) — + Add` : 'Quick Add +'}
                   </button>

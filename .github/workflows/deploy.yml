@@ -26,12 +26,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: lookbook/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefix lookbook
 
       - name: Build
-        run: npm run build
+        run: npm --prefix lookbook run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -39,7 +40,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./lookbook/dist
 
   deploy:
     environment:

@@ -224,9 +224,14 @@ export default function CartDrawer({
                             </button>
                           </div>
 
-                          <span className="font-mono text-xs font-bold text-[#D2FDFF]">
-                            {formatRupees(item.price * item.qty)}
-                          </span>
+                          <div className="text-right">
+                            <span className="block font-mono text-[9px] text-[#B4DFE5]">
+                              {formatRupees(item.price)} each
+                            </span>
+                            <span className="block font-mono text-xs font-bold text-[#D2FDFF]">
+                              {formatRupees(item.price * item.qty)}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </li>

@@ -8,10 +8,13 @@ import KickRack from './KickRack.jsx'
 import JacketCarousel from './JacketCarousel.jsx'
 import Hoodies from './Hoodies.jsx'
 import CartDrawer from './CartDrawer.jsx'
+import WishlistDrawer from './WishlistDrawer.jsx'
 import { LOOKS } from './looks.js'
-import { filterLooks, isKickCategory, sectionForCategory } from './filters.js'
+import { lookItemToCartEntry } from './catalog.js'
+import { filterLooks, isKickCategory, matchesPrice, sectionForCategory } from './filters.js'
+import { loadCart, loadWishlist, saveCart, saveWishlist } from './storage.js'
+import { resolveWishlist, wishlistKey } from './wishlist.js'
 
-const STORAGE_KEY = 'kite-lookbook-bag'
 const COUNT = LOOKS.length
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -23,26 +26,6 @@ function categoryFromHash() {
   return 'all'
 }
 
-function loadInitialCart() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter(
-      (item) =>
-        item &&
-        typeof item.cartId === 'string' &&
-        typeof item.name === 'string' &&
-        typeof item.price === 'number' &&
-        typeof item.qty === 'number' &&
-        item.qty > 0
-    )
-  } catch {
-    return []
-  }
-}
-
 export default function App() {
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState(false)
@@ -50,8 +33,10 @@ export default function App() {
   const [category, setCategory] = useState(categoryFromHash)
   const [size, setSize] = useState('all')
   const [priceRange, setPriceRange] = useState('all')
-  const [cart, setCart] = useState(loadInitialCart)
+  const [cart, setCart] = useState(loadCart)
   const [cartOpen, setCartOpen] = useState(false)
+  const [wishlist, setWishlist] = useState(loadWishlist)
+  const [wishlistOpen, setWishlistOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [requestedKick, setRequestedKick] = useState(null)
   const [requestedJacket, setRequestedJacket] = useState(null)
@@ -64,13 +49,9 @@ export default function App() {
     [visibleLooks]
   )
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
-    } catch {
-      // Ignore storage quota or private-browsing errors.
-    }
-  }, [cart])
+  // Persist both collections whenever they change so reloads keep the user's state.
+  useEffect(() => saveCart(cart), [cart])
+  useEffect(() => saveWishlist(wishlist), [wishlist])
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
@@ -92,6 +73,23 @@ export default function App() {
     return map
   }, [cart])
 
+  // Wishlist is stored as { type, id } refs; keys drive heart buttons across cards.
+  const wishlistKeys = useMemo(
+    () => new Set(wishlist.map((entry) => wishlistKey(entry.type, entry.id))),
+    [wishlist]
+  )
+  const resolvedWishlist = useMemo(() => resolveWishlist(wishlist), [wishlist])
+
+  // Opening one drawer closes the other to avoid competing scroll locks.
+  const openCart = useCallback(() => {
+    setWishlistOpen(false)
+    setCartOpen(true)
+  }, [])
+  const openWishlist = useCallback(() => {
+    setCartOpen(false)
+    setWishlistOpen(true)
+  }, [])
+
   const look = LOOKS[active]
   const hasVisibleLook = visibleLookIndices.length > 0
 
@@ -111,20 +109,21 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        if (cartOpen) return
+        if (cartOpen || wishlistOpen) return
         setOpen(false)
       }
-      if (open || cartOpen || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+      if (open || cartOpen || wishlistOpen || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
       if (e.key === 'ArrowLeft') stepActive(-1)
       if (e.key === 'ArrowRight') stepActive(1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, cartOpen, stepActive])
+  }, [open, cartOpen, wishlistOpen, stepActive])
 
-  const showToast = useCallback((message) => {
+  // Toasts can carry an optional action button ("View Bag" / "View Wishlist").
+  const showToast = useCallback((message, action = null) => {
     clearTimeout(toastTimer.current)
-    setToast({ id: Date.now(), message })
+    setToast({ id: Date.now(), message, action })
     toastTimer.current = setTimeout(() => setToast(null), 2800)
   }, [])
 
@@ -148,13 +147,75 @@ export default function App() {
 
       if (entries.length === 1) {
         const e = entries[0]
-        showToast(`Added ${e.name}${e.size ? ` (${e.size})` : ''}`)
+        showToast(`Added ${e.name}${e.size ? ` (${e.size})` : ''}`, {
+          label: 'View Bag',
+          onClick: openCart,
+        })
       } else {
-        showToast(`Added ${entries.length} pieces to bag`)
+        showToast(`Added ${entries.length} pieces to bag`, {
+          label: 'View Bag',
+          onClick: openCart,
+        })
       }
+    },
+    [showToast, openCart]
+  )
+
+  // Adds all price-matched pieces of the active hero look to the bag.
+  const handleShopThisLook = useCallback(() => {
+    if (!hasVisibleLook) return
+    const entries = look.items
+      .map((item, i) => ({ item, i }))
+      .filter(({ item }) => matchesPrice(item.price, priceRange))
+      .map(({ item, i }) => lookItemToCartEntry(look, active, item, i))
+    if (entries.length === 0) {
+      showToast('No pieces in this look match your price filter')
+      return
+    }
+    addToCart(entries)
+  }, [active, addToCart, hasVisibleLook, look, priceRange, showToast])
+
+  // Wishlist actions: { type, id } refs are toggled and persisted by storage.js.
+  const toggleWishlist = useCallback(
+    (type, product) => {
+      const key = wishlistKey(type, product.id)
+      const isSaved = wishlistKeys.has(key)
+      setWishlist((old) =>
+        isSaved
+          ? old.filter((entry) => wishlistKey(entry.type, entry.id) !== key)
+          : [...old.filter((entry) => wishlistKey(entry.type, entry.id) !== key), { type, id: product.id }]
+      )
+      if (isSaved) {
+        showToast(`Removed ${product.name} from wishlist`)
+      } else {
+        showToast(`Saved ${product.name} to wishlist`, {
+          label: 'View Wishlist',
+          onClick: openWishlist,
+        })
+      }
+    },
+    [wishlistKeys, showToast, openWishlist]
+  )
+
+  const removeFromWishlist = useCallback(
+    (item) => {
+      setWishlist((old) => old.filter((entry) => !(entry.type === item.type && entry.id === item.id)))
+      showToast(`Removed ${item.name} from wishlist`)
     },
     [showToast]
   )
+
+  const moveWishlistToCart = useCallback(
+    (item) => {
+      const entry = item.toCartEntry()
+      if (!entry) return
+      addToCart(entry)
+      setWishlist((old) => old.filter((entry) => !(entry.type === item.type && entry.id === item.id)))
+    },
+    [addToCart]
+  )
+
+  const clearWishlist = useCallback(() => setWishlist([]), [])
 
   const updateQty = useCallback((cartId, delta) => {
     setCart((old) =>
@@ -245,10 +306,12 @@ export default function App() {
       <section id="looks" className="flex h-dvh min-h-[600px] flex-col overflow-hidden sm:min-h-[560px]">
         <Navbar
           bagCount={bagCount}
+          wishlistCount={wishlist.length}
           bagQtyByKey={bagQtyByKey}
           search={search}
           onSearchChange={setSearch}
-          onOpenCart={() => setCartOpen(true)}
+          onOpenCart={openCart}
+          onOpenWishlist={openWishlist}
           onSelectSearchResult={handleSelectSearchResult}
           onQuickAdd={addToCart}
           onNavLink={handleNavLink}
@@ -331,7 +394,7 @@ export default function App() {
             {hasVisibleLook ? (
               <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={handleShopThisLook}
                 className="w-full justify-self-center rounded-full bg-[#F4976C] px-6 py-3 font-wide text-[11px] font-semibold tracking-wider text-[#303C6C] sm:w-auto md:justify-self-end"
               >
                 SHOP THIS LOOK{' '}
@@ -350,7 +413,7 @@ export default function App() {
             open={open}
             bagQtyByKey={bagQtyByKey}
             onAdd={addToCart}
-            onOpenCart={() => setCartOpen(true)}
+            onOpenCart={openCart}
             onClose={() => setOpen(false)}
             priceRange={priceRange}
           />
@@ -372,6 +435,8 @@ export default function App() {
         <KickRack
           category={category}
           bagQtyByKey={bagQtyByKey}
+          wishlistKeys={wishlistKeys}
+          onToggleWishlist={toggleWishlist}
           onAdd={addToCart}
           search={search}
           size={size}
@@ -385,6 +450,8 @@ export default function App() {
       {(category === 'all' || category === 'jackets') && (
         <JacketCarousel
           bagQtyByKey={bagQtyByKey}
+          wishlistKeys={wishlistKeys}
+          onToggleWishlist={toggleWishlist}
           onAdd={addToCart}
           search={search}
           size={size}
@@ -398,6 +465,8 @@ export default function App() {
       {(category === 'all' || category === 'hoodies') && (
         <Hoodies
           bagQtyByKey={bagQtyByKey}
+          wishlistKeys={wishlistKeys}
+          onToggleWishlist={toggleWishlist}
           onAdd={addToCart}
           search={search}
           size={size}
@@ -417,6 +486,15 @@ export default function App() {
         onClear={clearBag}
       />
 
+      <WishlistDrawer
+        open={wishlistOpen}
+        items={resolvedWishlist}
+        onClose={() => setWishlistOpen(false)}
+        onMoveToCart={moveWishlistToCart}
+        onRemove={removeFromWishlist}
+        onClear={clearWishlist}
+      />
+
       <AnimatePresence>
         {toast && !cartOpen && (
           <motion.div
@@ -427,19 +505,22 @@ export default function App() {
             transition={{ duration: 0.22 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl"
           >
             <span className="truncate font-mono text-[11px]">{toast.message}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setToast(null)
-                setCartOpen(true)
-              }}
-              className="shrink-0 rounded-full bg-[#F4976C] px-3 py-1 font-wide text-[9px] font-semibold tracking-wider uppercase text-[#1C2444]"
-            >
-              View Bag
-            </button>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  const action = toast.action
+                  setToast(null)
+                  action.onClick()
+                }}
+                className="shrink-0 rounded-full bg-[#F4976C] px-3 py-1 font-wide text-[9px] font-semibold tracking-wider uppercase text-[#1C2444]"
+              >
+                {toast.action.label}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

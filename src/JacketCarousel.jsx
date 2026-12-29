@@ -2,7 +2,10 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { JACKETS } from './jackets.js'
 import { applyFilters } from './filters.js'
-import { formatRupees } from './catalog.js'
+import { formatRupees, jacketKey, jacketToCartEntry } from './catalog.js'
+import { wishlistKey } from './wishlist.js'
+import QuickAddButton from './QuickAddButton.jsx'
+import WishlistButton from './WishlistButton.jsx'
 import JacketProductPage from './JacketProductPage.jsx'
 
 export const useIsomorphicLayoutEffect =
@@ -44,6 +47,10 @@ const JacketFace = memo(function JacketFace({
   isCarouselActive,
   didDrag,
   onSelect,
+  saved,
+  inBag,
+  onQuickAdd,
+  onToggleWishlist,
 }) {
   const transform = useTransform(
     rotation,
@@ -61,31 +68,45 @@ const JacketFace = memo(function JacketFace({
         willChange: 'transform',
       }}
     >
-      <button
-        type="button"
-        onClick={() => {
-          if (isCarouselActive && !didDrag.current) onSelect(jacket)
-        }}
-        className="jacket-card relative flex h-[min(78%,310px)] w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E] text-left transition-colors hover:border-[#B4DFE5]/60 sm:h-[min(76%,380px)]"
-      >
-        <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
-          {pad(index + 1)} / {pad(total)}
-        </span>
-        <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
-          <img
-            src={jacket.image}
-            alt={jacket.name}
-            draggable="false"
-            className="jacket-img pointer-events-none h-full w-full object-contain"
-          />
-        </div>
-        <div className="flex w-full items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
-          <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
-            {jacket.name}
+      <div className="relative flex h-[min(78%,310px)] w-full flex-col sm:h-[min(76%,380px)]">
+        <button
+          type="button"
+          onClick={() => {
+            if (isCarouselActive && !didDrag.current) onSelect(jacket)
+          }}
+          className="jacket-card relative flex h-full w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#3B487E] text-left transition-colors hover:border-[#B4DFE5]/60"
+        >
+          <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
+            {pad(index + 1)} / {pad(total)}
           </span>
-          <span className="shrink-0 font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
-        </div>
-      </button>
+          <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
+            <img
+              src={jacket.image}
+              alt={jacket.name}
+              draggable="false"
+              className="jacket-img pointer-events-none h-full w-full object-contain"
+            />
+          </div>
+          <div className="flex w-full items-center justify-between gap-2 border-t border-[#FBE8A6]/15 px-3 py-2.5">
+            <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
+              {jacket.name}
+            </span>
+            <span className="shrink-0 font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
+          </div>
+        </button>
+        <QuickAddButton
+          onClick={() => onQuickAdd(jacket)}
+          label={jacket.name}
+          inBag={inBag}
+          className="absolute top-2 right-10 z-20 h-7 w-7 text-sm"
+        />
+        <WishlistButton
+          saved={saved}
+          onToggle={() => onToggleWishlist(jacket)}
+          label={jacket.name}
+          className="absolute top-2 right-2 z-20 h-7 w-7 text-xs"
+        />
+      </div>
     </motion.div>
   )
 })
@@ -97,6 +118,10 @@ const Carousel = memo(function Carousel({
   animRef,
   isCarouselActive,
   didDrag,
+  wishlistKeys,
+  bagQtyByKey,
+  onQuickAdd,
+  onToggleWishlist,
 }) {
   const isScreenSizeSm = useMediaQuery('(max-width: 640px)')
   const isScreenSizeMd = useMediaQuery('(max-width: 1024px)')
@@ -209,6 +234,10 @@ const Carousel = memo(function Carousel({
             isCarouselActive={isCarouselActive}
             didDrag={didDrag}
             onSelect={handleClick}
+            saved={wishlistKeys.has(wishlistKey('jacket', jacket.id))}
+            inBag={(bagQtyByKey[jacketKey(jacket)] ?? 0) > 0}
+            onQuickAdd={onQuickAdd}
+            onToggleWishlist={onToggleWishlist}
           />
         ))}
       </div>
@@ -218,6 +247,8 @@ const Carousel = memo(function Carousel({
 
 export default function JacketCarousel({
   bagQtyByKey,
+  wishlistKeys,
+  onToggleWishlist,
   onAdd,
   search,
   size,
@@ -357,35 +388,55 @@ export default function JacketCarousel({
               animRef={animRef}
               isCarouselActive={isCarouselActive}
               didDrag={didDrag}
+              wishlistKeys={wishlistKeys}
+              bagQtyByKey={bagQtyByKey}
+              onQuickAdd={(jacket) => onAdd(jacketToCartEntry(jacket))}
+              onToggleWishlist={(jacket) => onToggleWishlist('jacket', jacket)}
             />
           </div>
         ) : (
           <div className="relative z-10 flex w-full max-w-3xl flex-wrap items-center justify-center gap-6">
             {visibleJackets.map((jacket, i) => (
-              <button
+              <div
                 key={jacket.id}
-                type="button"
-                onClick={() => handleClick(jacket)}
-                className="jacket-card relative flex h-[340px] w-full max-w-[260px] flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/20 bg-[#3B487E] text-left transition-transform hover:-translate-y-1 sm:h-[380px]"
+                className="relative flex h-[340px] w-full max-w-[260px] flex-col sm:h-[380px]"
               >
-                <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
-                  {pad(i + 1)} / {pad(visibleJackets.length)}
-                </span>
-                <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
-                  <img
-                    src={jacket.image}
-                    alt={jacket.name}
-                    draggable="false"
-                    className="jacket-img h-full w-full object-contain"
-                  />
-                </div>
-                <div className="flex items-center justify-between border-t border-[#FBE8A6]/15 px-3 py-2.5">
-                  <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
-                    {jacket.name}
+                <button
+                  type="button"
+                  onClick={() => handleClick(jacket)}
+                  className="jacket-card relative flex h-full w-full flex-col overflow-hidden rounded-sm border border-[#FBE8A6]/20 bg-[#3B487E] text-left transition-transform hover:-translate-y-1"
+                >
+                  <span className="absolute top-2.5 left-3 z-10 font-mono text-[9px] tracking-[0.22em] text-[#B4DFE5]">
+                    {pad(i + 1)} / {pad(visibleJackets.length)}
                   </span>
-                  <span className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
-                </div>
-              </button>
+                  <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-6 pb-2">
+                    <img
+                      src={jacket.image}
+                      alt={jacket.name}
+                      draggable="false"
+                      className="jacket-img h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#FBE8A6]/15 px-3 py-2.5">
+                    <span className="truncate font-wide text-[10px] font-semibold tracking-tight uppercase">
+                      {jacket.name}
+                    </span>
+                    <span className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(jacket.price)}</span>
+                  </div>
+                </button>
+                <QuickAddButton
+                  onClick={() => onAdd(jacketToCartEntry(jacket))}
+                  label={jacket.name}
+                  inBag={(bagQtyByKey[jacketKey(jacket)] ?? 0) > 0}
+                  className="absolute top-2 right-10 z-20 h-7 w-7 text-sm"
+                />
+                <WishlistButton
+                  saved={wishlistKeys.has(wishlistKey('jacket', jacket.id))}
+                  onToggle={() => onToggleWishlist('jacket', jacket)}
+                  label={jacket.name}
+                  className="absolute top-2 right-2 z-20 h-7 w-7 text-xs"
+                />
+              </div>
             ))}
           </div>
         )}
@@ -407,6 +458,8 @@ export default function JacketCarousel({
             jacket={active}
             index={activeIndex}
             bagQtyByKey={bagQtyByKey}
+            wishlistKeys={wishlistKeys}
+            onToggleWishlist={onToggleWishlist}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}

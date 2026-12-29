@@ -13,10 +13,12 @@ const LINKS = [
 
 export default function Navbar({
   bagCount,
+  wishlistCount,
   bagQtyByKey,
   search,
   onSearchChange,
   onOpenCart,
+  onOpenWishlist,
   onSelectSearchResult,
   onQuickAdd,
   onNavLink,
@@ -241,8 +243,22 @@ export default function Navbar({
           <button type="button" aria-label="Account" className="hidden h-9 w-9 items-center justify-center rounded-full sm:flex">
             ♙
           </button>
-          <button type="button" aria-label="Wishlist" className="hidden h-9 w-9 items-center justify-center rounded-full sm:flex">
-            ♡
+          <button
+            type="button"
+            aria-label={`Open wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-[#303C6C]/10"
+            onClick={() => {
+              setMenuOpen(false)
+              setDropdownOpen(false)
+              onOpenWishlist()
+            }}
+          >
+            <span aria-hidden>♡</span>
+            {wishlistCount > 0 && (
+              <span className="absolute top-0.5 right-0 flex min-w-[18px] items-center justify-center rounded-full bg-[#F4976C] px-1 text-[10px] leading-[18px] font-bold text-[#1C2444] shadow-sm">
+                {wishlistCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -327,10 +343,13 @@ export default function Navbar({
             </button>
             <button
               type="button"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                setMenuOpen(false)
+                onOpenWishlist?.()
+              }}
               className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#FBE8A6]/25 py-2 font-mono text-[10px] tracking-[0.18em] uppercase"
             >
-              <span aria-hidden>♡</span> Wishlist
+              <span aria-hidden>♡</span> Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ''}
             </button>
           </div>
         </div>
@@ -413,7 +432,7 @@ function SearchDropdown({
 
       {results.length === 0 ? (
         <div className="px-4 py-8 text-center">
-          <p className="font-wide text-sm font-semibold uppercase">No matches found</p>
+          <p className="font-wide text-sm font-semibold uppercase">No items found</p>
           <p className="mt-1 text-xs text-[#B4DFE5]">
             Try “nike”, “crocs”, “jacket”, “hoodie”, “suit”, or “oxford”.
           </p>

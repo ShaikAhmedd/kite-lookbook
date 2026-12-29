@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { HOODIES } from './hoodies.js'
 import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
+import { wishlistKey } from './wishlist.js'
+import WishlistButton from './WishlistButton.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -8,6 +10,8 @@ export default function HoodieProductPage({
   item,
   index,
   bagQtyByKey,
+  wishlistKeys,
+  onToggleWishlist,
   sizeChoice,
   onSize,
   onAdd,
@@ -126,18 +130,26 @@ export default function HoodieProductPage({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onAdd(hoodieToCartEntry(item, selected))}
-            className="flex w-full items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
-          >
-            <span className="truncate">
-              {qtyInBag > 0
-                ? `In Bag (${qtyInBag}) · Add ${selected}`
-                : `Add ${selected} to Bag 🛒`}
-            </span>
-            <span className="shrink-0 font-mono">{formatRupees(item.price)}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onAdd(hoodieToCartEntry(item, selected))}
+              className="flex min-w-0 flex-1 items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
+            >
+              <span className="truncate">
+                {qtyInBag > 0
+                  ? `In Bag (${qtyInBag}) · Add ${selected}`
+                  : `Add ${selected} to Bag 🛒`}
+              </span>
+              <span className="shrink-0 font-mono">{formatRupees(item.price)}</span>
+            </button>
+            <WishlistButton
+              saved={wishlistKeys?.has(wishlistKey('hoodie', item.id)) ?? false}
+              onToggle={() => onToggleWishlist?.('hoodie', item)}
+              label={item.name}
+              className="h-12 w-12 text-lg sm:h-[54px] sm:w-[54px]"
+            />
+          </div>
 
           <div className="border-t border-[#FBE8A6]/15">
             {[

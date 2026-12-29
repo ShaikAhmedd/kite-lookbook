@@ -3,6 +3,8 @@ import { AnimatePresence } from 'framer-motion'
 import { HOODIES } from './hoodies.js'
 import { applyFilters } from './filters.js'
 import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
+import { wishlistKey } from './wishlist.js'
+import WishlistButton from './WishlistButton.jsx'
 import HoodieProductPage from './HoodieProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -10,6 +12,8 @@ const TICKER = 'HOODIES · KITE STUDIO · FIVE EDITIONS · '
 
 export default function Hoodies({
   bagQtyByKey,
+  wishlistKeys,
+  onToggleWishlist,
   onAdd,
   search,
   size,
@@ -130,10 +134,16 @@ export default function Hoodies({
                       <span className="shrink-0 font-mono text-[9px] text-[#D2FDFF] sm:text-[10px]">{formatRupees(item.price)}</span>
                     </div>
                   </button>
+                  <WishlistButton
+                    saved={wishlistKeys.has(wishlistKey('hoodie', item.id))}
+                    onToggle={() => onToggleWishlist('hoodie', item)}
+                    label={item.name}
+                    className="absolute top-2 right-2 z-20 h-7 w-7 text-xs"
+                  />
                   <button
                     type="button"
                     onClick={() => onAdd(hoodieToCartEntry(item, sizeChoice[item.id]))}
-                    aria-label={`Add ${item.name} to bag`}
+                    aria-label={`Quick add ${item.name} to bag`}
                     className={`border-t border-[#FBE8A6]/15 px-3 py-2.5 font-mono text-[9px] font-bold tracking-[0.18em] uppercase transition-colors md:py-2 ${
                       qty > 0
                         ? 'bg-[#B4DFE5] text-[#1C2444] hover:bg-[#F4976C]'
@@ -165,6 +175,8 @@ export default function Hoodies({
             item={active}
             index={activeIndex}
             bagQtyByKey={bagQtyByKey}
+            wishlistKeys={wishlistKeys}
+            onToggleWishlist={onToggleWishlist}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}

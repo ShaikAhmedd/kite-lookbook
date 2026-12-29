@@ -4,6 +4,9 @@ import gsap from 'gsap'
 import { KICKS } from './kicks.js'
 import { applyFilters } from './filters.js'
 import { formatRupees, kickKey, kickToCartEntry } from './catalog.js'
+import { wishlistKey } from './wishlist.js'
+import QuickAddButton from './QuickAddButton.jsx'
+import WishlistButton from './WishlistButton.jsx'
 import KickProductPage from './KickProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -12,6 +15,8 @@ const TICKER = `DROP 01 // ${pad(KICKS.length)} KICKS ON THE RACK // NO RESTOCKS
 export default function KickRack({
   category,
   bagQtyByKey,
+  wishlistKeys,
+  onToggleWishlist,
   onAdd,
   search,
   size,
@@ -41,24 +46,24 @@ export default function KickRack({
       // When Converse category is selected, show all converse products
       filtered = baseFiltered.filter((k) => k.category === 'converse')
     } else if (category === 'kicks' || category === 'all') {
-      // Default Kicks rack view: show only 1 featured running shoe and 1 featured converse,
-      // but keep other kick products visible
-      const runningShoes = baseFiltered.filter((k) => k.category === 'running-shoes')
-      const converseItems = baseFiltered.filter((k) => k.category === 'converse')
-      let result
-      if (runningShoes.length > 0 && converseItems.length > 0) {
-        // Show first running shoe and first converse, rest of kicks
-        result = [runningShoes[0], converseItems[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes' && k.category !== 'converse')]
-      } else if (runningShoes.length > 0) {
-        // Keep only the first running shoe, add back other kicks
-        result = [runningShoes[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes')]
-      } else if (converseItems.length > 0) {
-        // Show only the first converse product
-        result = [converseItems[0], ...baseFiltered.filter((k) => k.category !== 'converse')]
+      // When searching or filtering, show every matching kick. Only the unfiltered
+      // default rack trims running shoes and converse to one featured pair each.
+      const isFiltering = Boolean(search.trim()) || size !== 'all' || priceRange !== 'all'
+      if (isFiltering) {
+        filtered = baseFiltered
       } else {
-        result = baseFiltered
+        const runningShoes = baseFiltered.filter((k) => k.category === 'running-shoes')
+        const converseItems = baseFiltered.filter((k) => k.category === 'converse')
+        if (runningShoes.length > 0 && converseItems.length > 0) {
+          filtered = [runningShoes[0], converseItems[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes' && k.category !== 'converse')]
+        } else if (runningShoes.length > 0) {
+          filtered = [runningShoes[0], ...baseFiltered.filter((k) => k.category !== 'running-shoes')]
+        } else if (converseItems.length > 0) {
+          filtered = [converseItems[0], ...baseFiltered.filter((k) => k.category !== 'converse')]
+        } else {
+          filtered = baseFiltered
+        }
       }
-      filtered = result
     } else {
       // For other specific categories (nike, puma, etc.), filter normally
       filtered = baseFiltered.filter((k) => k.category === category)
@@ -240,9 +245,23 @@ export default function KickRack({
                 <div aria-hidden className="rack-plank relative h-5 md:h-6" />
                 <div className={`grid gap-x-2 ${gridCols}`}>
                   {shelf.map((item, col) => (
-                    <div key={item.id} className="rack-plaque flex items-center justify-between gap-2 px-2 py-1.5 font-mono text-[9px] tracking-[0.16em] uppercase">
+                    <div key={item.id} className="rack-plaque flex items-center justify-between gap-1.5 px-2 py-1.5 font-mono text-[9px] tracking-[0.16em] uppercase">
                       <span className="truncate">{item.categoryLabel}</span>
-                      <span className="text-[#B4DFE5]">{pad(row * cols + col + 1)}</span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <QuickAddButton
+                          onClick={() => onAdd(kickToCartEntry(item))}
+                          label={`${item.brand} ${item.name}`}
+                          inBag={(bagQtyByKey[kickKey(item)] ?? 0) > 0}
+                          className="h-6 w-6 text-xs"
+                        />
+                        <WishlistButton
+                          saved={wishlistKeys.has(wishlistKey('kick', item.id))}
+                          onToggle={() => onToggleWishlist('kick', item)}
+                          label={`${item.brand} ${item.name}`}
+                          className="h-6 w-6 text-xs"
+                        />
+                        <span className="hidden text-[#B4DFE5] sm:inline">{pad(row * cols + col + 1)}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -319,6 +338,8 @@ export default function KickRack({
             kick={activeKick}
             index={activeKickIndex}
             bagQtyByKey={bagQtyByKey}
+            wishlistKeys={wishlistKeys}
+            onToggleWishlist={onToggleWishlist}
             sizeChoice={sizeChoice}
             onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
             onAdd={onAdd}

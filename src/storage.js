@@ -1,9 +1,11 @@
-// Safe localStorage persistence for the storefront's bag and wishlist.
-// Both are stored as small JSON arrays; malformed or unavailable storage
-// (private browsing, quota errors, old data) simply falls back to empty state.
+// Safe localStorage persistence for the storefront's bag, wishlist and
+// recently viewed products. All are stored as small JSON arrays; malformed or
+// unavailable storage (private browsing, quota errors, old data) falls back
+// to empty state.
 
 export const CART_STORAGE_KEY = 'kite-lookbook-bag'
 export const WISHLIST_STORAGE_KEY = 'kite-lookbook-wishlist'
+export const RECENT_STORAGE_KEY = 'kite-lookbook-recent'
 
 function readArray(key) {
   try {
@@ -55,4 +57,17 @@ export function loadWishlist() {
 
 export function saveWishlist(wishlist) {
   writeArray(WISHLIST_STORAGE_KEY, wishlist)
+}
+
+// Recently viewed products are stored as product slugs, most recent first.
+export const MAX_RECENT_PRODUCTS = 6
+
+export function loadRecent() {
+  return readArray(RECENT_STORAGE_KEY)
+    .filter((slug) => typeof slug === 'string')
+    .slice(0, MAX_RECENT_PRODUCTS)
+}
+
+export function saveRecent(recent) {
+  writeArray(RECENT_STORAGE_KEY, recent.slice(0, MAX_RECENT_PRODUCTS))
 }

@@ -120,7 +120,7 @@ export default function App() {
       firstRender.current = false
       return
     }
-    if (route.type === 'product' || route.type === 'checkout') {
+    if (route.type === 'product' || route.type === 'checkout' || route.type === 'category') {
       scrollToTop()
     } else if (route.sectionId) {
       const target = document.getElementById(route.sectionId)
@@ -527,6 +527,34 @@ export default function App() {
         </AnimatePresence>
       </div>
     )
+  }
+
+  // When on a category page, render the dedicated category view.
+  if (route.type === 'category' && route.category) {
+    const { category } = route
+    const categoryPage = category === 'kicks' ? <KicksPage /> : category === 'outerwear' ? <OuterwearPage /> : category === 'hoodies' ? <HoodiesPage /> : null
+    if (categoryPage) {
+      return (
+        <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#1C2444] text-[#FBE8A6]">
+          <Navbar
+            bagCount={cart.reduce((sum, item) => sum + item.qty, 0)}
+            wishlistCount={wishlist.length}
+            bagQtyByKey={bagQtyByKey}
+            search={search}
+            onSearchChange={setSearch}
+            onOpenCart={openCart}
+            onOpenWishlist={openWishlist}
+            onOpenAccount={openAccount}
+            user={user}
+            isAuthenticated={isAuthenticated}
+            onSelectSearchResult={handleSelectSearchResult}
+            onQuickAdd={addToCart}
+            onNavLink={handleCategoryChange}
+          />
+          {categoryPage}
+        </div>
+      )
+    }
   }
 
   const sectionKicks = category === 'all' || category === 'kicks' || isKickCategory(category)

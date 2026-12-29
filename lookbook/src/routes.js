@@ -3,6 +3,7 @@ import { getProductBySlug } from './products.js'
 
 export const PRODUCT_ROUTE_PREFIX = '#/product/'
 export const CHECKOUT_ROUTE = '#/checkout'
+export const CATEGORY_ROUTE_PREFIX = '#/'
 
 // Legacy section/category hashes (#kicks, #jackets-running-shoes, #looks...)
 // continue to drive the storefront filter and scroll position.
@@ -39,6 +40,9 @@ export function parseRoute(hash = window.location.hash) {
     const entry = getProductBySlug(slug)
     if (entry) return { type: 'product', slug: entry.slug, entry }
     return { type: 'section', category: 'all', sectionId: 'looks' }
+  }
+  if (raw === 'kicks' || raw === 'outerwear' || raw === 'hoodies') {
+    return { type: 'category', category: raw }
   }
 
   const category = categoryFromHash(hash)

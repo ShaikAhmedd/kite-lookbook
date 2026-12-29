@@ -127,6 +127,11 @@ export default function App() {
 
   // ── Helper callbacks ─────────────────────────────────────────────────────
 
+  const openCart = useCallback(() => {
+    setWishlistOpen(false)
+    setCartOpen(true)
+  }, [])
+
   const showToast = useCallback((message, action = null) => {
     clearTimeout(toastTimer.current)
     setToast({ id: Date.now(), message, action })
@@ -259,11 +264,6 @@ export default function App() {
   const resolvedWishlist = useMemo(() => resolveWishlist(wishlist), [wishlist])
 
   // ── Open/close drawer callbacks ──────────────────────────────────────────
-
-  const openCart = useCallback(() => {
-    setWishlistOpen(false)
-    setCartOpen(true)
-  }, [])
 
   const openWishlist = useCallback(() => {
     setCartOpen(false)

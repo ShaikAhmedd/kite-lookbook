@@ -11,6 +11,9 @@ import CartDrawer from './CartDrawer.jsx'
 import WishlistDrawer from './WishlistDrawer.jsx'
 import ProductPage from './ProductPage.jsx'
 import CheckoutPage from './CheckoutPage.jsx'
+import AuthModal from './components/auth/AuthModal.jsx'
+import AccountDrawer from './components/auth/AccountDrawer.jsx'
+import { useAuth } from './context/AuthContext.jsx'
 import { LOOKS } from './looks.js'
 import { lookItemToCartEntry } from './catalog.js'
 import { filterLooks, isKickCategory, matchesPrice, sectionForCategory } from './filters.js'
@@ -57,6 +60,9 @@ export default function App() {
   const [wishlist, setWishlist] = useState(loadWishlist)
   const [wishlistOpen, setWishlistOpen] = useState(false)
   const [recent, setRecent] = useState(loadRecent())
+  const { user, isAuthenticated } = useAuth()
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
   const firstRender = useRef(true)
@@ -163,8 +169,19 @@ export default function App() {
 
   const openWishlist = useCallback(() => {
     setCartOpen(false)
+    setAccountOpen(false)
     setWishlistOpen(true)
   }, [])
+
+  const openAccount = useCallback(() => {
+    setCartOpen(false)
+    setWishlistOpen(false)
+    if (isAuthenticated) {
+      setAccountOpen(true)
+    } else {
+      setAuthModalOpen(true)
+    }
+  }, [isAuthenticated])
 
   const addToCart = useCallback(
     (entriesOrEntry) => {
@@ -409,6 +426,9 @@ export default function App() {
           onSearchChange={setSearch}
           onOpenCart={openCart}
           onOpenWishlist={openWishlist}
+          onOpenAccount={openAccount}
+          user={user}
+          isAuthenticated={isAuthenticated}
           onSelectSearchResult={handleSelectSearchResult}
           onQuickAdd={addToCart}
           onNavLink={handleCategoryChange}
@@ -428,6 +448,8 @@ export default function App() {
         />
         <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
         <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
+        <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} onSuccess={showToast} />
+        <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} wishlistCount={wishlist.length} onOpenWishlist={openWishlist} onNotify={showToast} />
         <AnimatePresence>
           {toast && !cartOpen && (
             <motion.div key={toast.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.22 }} role="status" aria-live="polite" className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl">
@@ -452,6 +474,9 @@ export default function App() {
           onSearchChange={setSearch}
           onOpenCart={openCart}
           onOpenWishlist={openWishlist}
+          onOpenAccount={openAccount}
+          user={user}
+          isAuthenticated={isAuthenticated}
           onSelectSearchResult={handleSelectSearchResult}
           onQuickAdd={addToCart}
           onNavLink={handleCategoryChange}
@@ -471,6 +496,8 @@ export default function App() {
         />
         <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
         <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
+        <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} onSuccess={showToast} />
+        <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} wishlistCount={wishlist.length} onOpenWishlist={openWishlist} onNotify={showToast} />
         <AnimatePresence>
           {toast && !cartOpen && (
             <motion.div key={toast.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.22 }} role="status" aria-live="polite" className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl">
@@ -490,7 +517,7 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#FBE8A6] text-[#303C6C]">
       <section id="looks" className="flex h-dvh min-h-[600px] flex-col overflow-hidden sm:min-h-[560px]">
-        <Navbar bagCount={cart.reduce((sum, item) => sum + item.qty, 0)} wishlistCount={wishlist.length} bagQtyByKey={bagQtyByKey} search={search} onSearchChange={setSearch} onOpenCart={openCart} onOpenWishlist={openWishlist} onSelectSearchResult={handleSelectSearchResult} onQuickAdd={addToCart} onNavLink={handleCategoryChange} />
+        <Navbar bagCount={cart.reduce((sum, item) => sum + item.qty, 0)} wishlistCount={wishlist.length} bagQtyByKey={bagQtyByKey} search={search} onSearchChange={setSearch} onOpenCart={openCart} onOpenWishlist={openWishlist} onOpenAccount={openAccount} user={user} isAuthenticated={isAuthenticated} onSelectSearchResult={handleSelectSearchResult} onQuickAdd={addToCart} onNavLink={handleCategoryChange} />
         <main className="relative flex-1 overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#FFF6DA,#D2FDFF)]">
           <Carousel active={active} open={open} onSelect={go} onStep={stepActive} onOpen={() => setOpen(true)} search={search} priceRange={priceRange} onClearFilters={clearFilters} />
           <div inert={open} className={`absolute inset-x-0 bottom-0 z-30 grid gap-2.5 border-t border-[#F4976C]/25 bg-[#FBE8A6]/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-opacity sm:gap-3 sm:px-5 sm:py-4 md:grid-cols-[1fr_auto_1fr] md:items-center md:px-14 ${open ? 'opacity-0' : ''}`}>
@@ -522,6 +549,8 @@ export default function App() {
 
       <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
       <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
+      <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} onSuccess={showToast} />
+      <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} wishlistCount={wishlist.length} onOpenWishlist={openWishlist} onNotify={showToast} />
 
       <AnimatePresence>
         {toast && !cartOpen && (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRupees } from './catalog.js'
+import { useAuth } from './context/AuthContext.jsx'
 import {
   calculateTotals,
   generateOrderId,
@@ -56,6 +57,7 @@ export default function CheckoutPage({
   onContinueShopping,
   onOpenProduct,
 }) {
+  const { user, isAuthenticated, savedAddress, addOrder } = useAuth()
   const [deliveryType, setDeliveryType] = useState('india')
   const [shipping, setShipping] = useState(INITIAL_SHIPPING)
   const [paymentMethod, setPaymentMethod] = useState('upi')
@@ -69,6 +71,22 @@ export default function CheckoutPage({
   const submitTimer = useRef(null)
 
   useEffect(() => () => clearTimeout(submitTimer.current), [])
+
+  // Automatically pre-fill empty contact & address fields when signed in.
+  useEffect(() => {
+    if (!isAuthenticated || !user) return
+    setShipping((old) => ({
+      ...old,
+      fullName: old.fullName || savedAddress.fullName || user.fullName || '',
+      email: old.email || user.email || '',
+      phone: old.phone || (deliveryType === 'india' ? savedAddress.phone || '' : old.phone),
+      address: old.address || savedAddress.address || '',
+      landmark: old.landmark || savedAddress.landmark || '',
+      city: old.city || savedAddress.city || '',
+      state: old.state || (deliveryType === 'india' ? savedAddress.state || '' : old.state),
+      pinCode: old.pinCode || (deliveryType === 'india' ? savedAddress.pinCode || '' : old.pinCode),
+    }))
+  }, [isAuthenticated, user, savedAddress, deliveryType])
 
   const totals = useMemo(
     () => calculateTotals({ items, promoCode, deliveryType, paymentMethod }),
@@ -176,6 +194,7 @@ export default function CheckoutPage({
     submitTimer.current = setTimeout(() => {
       setSubmitting(false)
       setConfirmedOrder(snapshot)
+      addOrder(snapshot)
       onClear()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }, 1000)

@@ -2,6 +2,25 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRupees, lookThumbStyle } from './catalog.js'
 import { KICK_CATEGORIES } from './kicks.js'
 import { searchCatalog } from './search.js'
+import { firstNameOf, initialOf } from './context/AuthContext.jsx'
+
+function UserIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[20px] w-[20px]"
+      aria-hidden
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    </svg>
+  )
+}
 
 const LINKS = [
   { label: 'Looks', href: '#looks' },
@@ -19,6 +38,9 @@ export default function Navbar({
   onSearchChange,
   onOpenCart,
   onOpenWishlist,
+  onOpenAccount,
+  user,
+  isAuthenticated,
   onSelectSearchResult,
   onQuickAdd,
   onNavLink,
@@ -108,7 +130,7 @@ export default function Navbar({
       <p className="truncate bg-[#F4976C] px-3 py-1.5 text-center font-mono text-[9px] tracking-[0.14em] text-[#303C6C] sm:text-[10px] sm:tracking-[0.25em]">
         PAN INDIA DELIVERY · INTERNATIONAL SHIPPING · WHOLESALE ON WHATSAPP
       </p>
-      <nav className="relative grid min-h-[84px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-3 py-2.5 text-[#303C6C] backdrop-blur sm:min-h-[96px] sm:px-5 sm:py-3 md:px-14">
+      <nav className="relative grid min-h-[84px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#F4976C]/20 bg-[#FBE8A6]/95 px-3 py-1.5 text-[#303C6C] backdrop-blur sm:min-h-[96px] sm:px-5 sm:py-2 md:px-14">
         {/* Left: mobile menu button / desktop nav links */}
         <div className="flex items-center">
           <button
@@ -184,11 +206,15 @@ export default function Navbar({
         </div>
 
         {/* Center: brand logo */}
-        <a href="#looks" className="flex items-center justify-center self-center" aria-label="Kite Studio Store home">
+        <a
+          href="#looks"
+          className="flex h-[68px] items-center justify-center self-center overflow-hidden sm:h-[80px] md:h-[84px]"
+          aria-label="Kite Studio Store home"
+        >
           <img
             src={`${import.meta.env.BASE_URL}logo/logo.png`}
             alt="Kite Studio Store"
-            className="block h-14 w-auto max-w-[min(260px,48vw)] shrink-0 object-contain sm:h-16 sm:max-w-none"
+            className="block h-[76px] w-auto max-w-[min(220px,46vw)] shrink-0 object-contain sm:h-[94px] sm:max-w-none md:h-[104px]"
             draggable="false"
           />
         </a>
@@ -240,8 +266,23 @@ export default function Navbar({
             ⌕
           </button>
 
-          <button type="button" aria-label="Account" className="hidden h-9 w-9 items-center justify-center rounded-full sm:flex">
-            ♙
+          <button
+            type="button"
+            aria-label={isAuthenticated ? `Account, signed in as ${firstNameOf(user)}` : 'Sign in or create account'}
+            onClick={() => {
+              setMenuOpen(false)
+              setDropdownOpen(false)
+              onOpenAccount?.()
+            }}
+            className="relative hidden h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-[#303C6C]/10 sm:flex"
+          >
+            {isAuthenticated ? (
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#1A1A1A] bg-[#F4976C] font-wide text-[11px] font-bold text-[#1A1A1A] shadow-[1px_1px_0_#1A1A1A]">
+                {initialOf(user)}
+              </span>
+            ) : (
+              <UserIcon />
+            )}
           </button>
           <button
             type="button"
@@ -336,10 +377,25 @@ export default function Navbar({
           <div className="mt-2 flex items-center gap-3 border-t border-[#FBE8A6]/15 pt-3 sm:hidden">
             <button
               type="button"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                setMenuOpen(false)
+                onOpenAccount?.()
+              }}
               className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#FBE8A6]/25 py-2 font-mono text-[10px] tracking-[0.18em] uppercase"
             >
-              <span aria-hidden>♙</span> Account
+              {isAuthenticated ? (
+                <>
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#F4976C] font-wide text-[8px] font-bold text-[#1A1A1A]">
+                    {initialOf(user)}
+                  </span>
+                  <span>{firstNameOf(user)}</span>
+                </>
+              ) : (
+                <>
+                  <UserIcon />
+                  <span>Account</span>
+                </>
+              )}
             </button>
             <button
               type="button"

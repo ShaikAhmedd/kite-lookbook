@@ -10,6 +10,7 @@ export default function CartDrawer({
   onRemove,
   onClear,
   onOpenProduct,
+  onCheckout,
 }) {
   const closeRef = useRef(null)
   const [order, setOrder] = useState(null)
@@ -41,6 +42,11 @@ export default function CartDrawer({
 
   const handleCheckout = () => {
     if (!items.length) return
+    if (onCheckout) {
+      onClose()
+      onCheckout()
+      return
+    }
     const ref = `KT-${String(Date.now()).slice(-6)}`
     setOrder({
       ref,

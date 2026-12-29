@@ -10,6 +10,7 @@ import Hoodies from './Hoodies.jsx'
 import CartDrawer from './CartDrawer.jsx'
 import WishlistDrawer from './WishlistDrawer.jsx'
 import ProductPage from './ProductPage.jsx'
+import CheckoutPage from './CheckoutPage.jsx'
 import { LOOKS } from './looks.js'
 import { lookItemToCartEntry } from './catalog.js'
 import { filterLooks, isKickCategory, matchesPrice, sectionForCategory } from './filters.js'
@@ -28,7 +29,7 @@ import {
   productsBySlugs,
   similarProducts,
 } from './products.js'
-import { parseRoute } from './routes.js'
+import { CHECKOUT_ROUTE, parseRoute } from './routes.js'
 
 const COUNT = LOOKS.length
 const pad = (n) => String(n).padStart(2, '0')
@@ -83,10 +84,13 @@ export default function App() {
   useEffect(() => saveRecent(recent), [recent])
   // Keep document title in sync.
   useEffect(() => {
-    document.title = activeProduct
-      ? `${activeProduct.name} · Kite Studio`
-      : 'Kite Studio — Winter Drop'
-  }, [activeProduct])
+    document.title =
+      route.type === 'checkout'
+        ? 'Checkout · Kite Studio'
+        : activeProduct
+          ? `${activeProduct.name} · Kite Studio`
+          : 'Kite Studio — Winter Drop'
+  }, [route.type, activeProduct])
 
   // ── Hash change listener ─────────────────────────────────────────────────
   useEffect(() => {
@@ -108,7 +112,7 @@ export default function App() {
       firstRender.current = false
       return
     }
-    if (route.type === 'product') {
+    if (route.type === 'product' || route.type === 'checkout') {
       scrollToTop()
     } else if (route.sectionId) {
       const target = document.getElementById(route.sectionId)
@@ -283,6 +287,15 @@ export default function App() {
 
 
   // ── "Back to rack" from the product page ─────────────────────────────────
+  const navigateToCheckout = useCallback(() => {
+    setCartOpen(false)
+    setWishlistOpen(false)
+    if (!window.location.hash.startsWith('#/')) {
+      lastSectionHashRef.current = window.location.hash || '#looks'
+    }
+    window.location.hash = CHECKOUT_ROUTE
+  }, [])
+
   const onBack = useCallback(() => {
     const target = lastSectionHashRef.current || '#looks'
     window.location.hash = target
@@ -384,6 +397,49 @@ export default function App() {
   }, [open, cartOpen, wishlistOpen, stepActive])
 
 
+  // When on the checkout route, render the dedicated Checkout Page.
+  if (route.type === 'checkout') {
+    return (
+      <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#FFF9E6] text-[#1A1A1A]">
+        <Navbar
+          bagCount={cart.reduce((sum, item) => sum + item.qty, 0)}
+          wishlistCount={wishlist.length}
+          bagQtyByKey={bagQtyByKey}
+          search={search}
+          onSearchChange={setSearch}
+          onOpenCart={openCart}
+          onOpenWishlist={openWishlist}
+          onSelectSearchResult={handleSelectSearchResult}
+          onQuickAdd={addToCart}
+          onNavLink={handleCategoryChange}
+        />
+        <CheckoutPage
+          items={cart}
+          onUpdateQty={updateQty}
+          onRemove={removeItem}
+          onClear={clearBag}
+          onBackToRack={() => {
+            window.location.hash = '#kicks'
+          }}
+          onContinueShopping={() => {
+            window.location.hash = '#looks'
+          }}
+          onOpenProduct={openProductFromCart}
+        />
+        <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
+        <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
+        <AnimatePresence>
+          {toast && !cartOpen && (
+            <motion.div key={toast.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.22 }} role="status" aria-live="polite" className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border-2 border-[#B4DFE5]/60 bg-[#1C2444] py-2 pr-2 pl-4 text-[#FBE8A6] shadow-2xl">
+              <span className="truncate font-mono text-[11px]">{toast.message}</span>
+              {toast.action && (<button type="button" onClick={() => { const action = toast.action; setToast(null); action.onClick() }} className="shrink-0 rounded-full bg-[#F4976C] px-3 py-1 font-wide text-[9px] font-semibold tracking-wider uppercase text-[#1C2444]">{toast.action.label}</button>)}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    )
+  }
+
   // When on a product page, render ONLY the dedicated product page.
   if (route.type === 'product' && activeProduct) {
     return (
@@ -413,7 +469,7 @@ export default function App() {
           onBack={onBack}
           onOpenProduct={navigateToProduct}
         />
-        <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} />
+        <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
         <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
         <AnimatePresence>
           {toast && !cartOpen && (
@@ -464,7 +520,7 @@ export default function App() {
       {sectionJackets && (<JacketCarousel bagQtyByKey={bagQtyByKey} wishlistKeys={wishlistKeys} onToggleWishlist={toggleWishlist} onAdd={addToCart} search={search} size={size} priceRange={priceRange} onClearFilters={clearFilters} onOpenProduct={navigateToProduct} />)}
       {sectionHoodies && (<Hoodies bagQtyByKey={bagQtyByKey} wishlistKeys={wishlistKeys} onToggleWishlist={toggleWishlist} onAdd={addToCart} search={search} size={size} priceRange={priceRange} onClearFilters={clearFilters} onOpenProduct={navigateToProduct} />)}
 
-      <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} />
+      <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onUpdateQty={updateQty} onRemove={removeItem} onClear={clearBag} onOpenProduct={openProductFromCart} onCheckout={navigateToCheckout} />
       <WishlistDrawer open={wishlistOpen} items={resolvedWishlist} onClose={() => setWishlistOpen(false)} onMoveToCart={moveWishlistToCart} onRemove={removeFromWishlist} onClear={clearWishlist} onOpenProduct={openProductFromWishlist} />
 
       <AnimatePresence>

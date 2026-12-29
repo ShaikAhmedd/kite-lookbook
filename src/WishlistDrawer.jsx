@@ -4,7 +4,7 @@ import { formatRupees } from './catalog.js'
 
 // Slide-over wishlist drawer. Matches CartDrawer's palette and motion so both
 // header drawers feel like part of the same storefront.
-export default function WishlistDrawer({ open, items, onClose, onMoveToCart, onRemove, onClear }) {
+export default function WishlistDrawer({ open, items, onClose, onMoveToCart, onRemove, onClear, onOpenProduct }) {
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -98,28 +98,28 @@ export default function WishlistDrawer({ open, items, onClose, onMoveToCart, onR
                 <ul className="min-h-0 flex-1 divide-y divide-[#FBE8A6]/10 overflow-y-auto px-4 py-2">
                   {items.map((item) => (
                     <li key={item.key} className="flex gap-3 py-3.5">
-                      <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border border-[#FBE8A6]/20 bg-[#3B487E] p-1.5">
+                      <button type="button" onClick={() => { onOpenProduct?.(item); onClose(); }} className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border border-[#FBE8A6]/20 bg-[#3B487E] p-1.5 transition-colors hover:border-[#F4976C]">
                         <img
                           src={item.image}
                           alt={item.name}
                           loading="lazy"
                           className="h-full w-full object-contain"
                         />
-                      </div>
+                      </button>
 
                       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
+                          <button type="button" onClick={() => { onOpenProduct?.(item); onClose(); }} className="min-w-0 text-left">
                             <p className="font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] uppercase">
                               {item.category}
                             </p>
-                            <h3 className="truncate font-wide text-xs font-semibold uppercase">
+                            <h3 className="truncate font-wide text-xs font-semibold uppercase hover:text-[#F4976C]">
                               {item.name}
                             </h3>
                             <p className="font-mono text-xs font-bold text-[#D2FDFF]">
                               {formatRupees(item.price)}
                             </p>
-                          </div>
+                          </button>
                           <button
                             type="button"
                             onClick={() => onRemove(item)}

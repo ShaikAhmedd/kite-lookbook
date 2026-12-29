@@ -29,6 +29,7 @@ export function resolveWishlist(entries) {
       return {
         ...entry,
         key: wishlistKey(entry.type, entry.id),
+        slug: `${entry.type}-${entry.id}`,
         name: product.name,
         price: product.price,
         image: product.image,

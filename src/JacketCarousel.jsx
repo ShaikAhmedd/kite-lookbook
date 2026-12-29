@@ -6,7 +6,6 @@ import { formatRupees, jacketKey, jacketToCartEntry } from './catalog.js'
 import { wishlistKey } from './wishlist.js'
 import QuickAddButton from './QuickAddButton.jsx'
 import WishlistButton from './WishlistButton.jsx'
-import JacketProductPage from './JacketProductPage.jsx'
 
 export const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect
@@ -254,8 +253,7 @@ export default function JacketCarousel({
   size,
   priceRange,
   onClearFilters,
-  requestedJacket,
-  onClearRequestedJacket,
+  onOpenProduct,
 }) {
   const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
@@ -268,7 +266,6 @@ export default function JacketCarousel({
   const useCylinder = visibleJackets.length >= 3
   const step = 360 / Math.max(1, visibleJackets.length)
   const snapAngle = (deg) => Math.round(deg / step) * step
-  const activeIndex = active ? JACKETS.findIndex((j) => j.id === active.id) : -1
 
   useEffect(() => {
     animRef.current?.stop()
@@ -277,17 +274,10 @@ export default function JacketCarousel({
 
   useEffect(() => () => animRef.current?.stop(), [])
 
-  useEffect(() => {
-    if (requestedJacket) {
-      animRef.current?.stop()
-      setActive(requestedJacket)
-      onClearRequestedJacket?.()
-    }
-  }, [requestedJacket, onClearRequestedJacket])
 
   const handleClick = (jacket) => {
     animRef.current?.stop()
-    setActive(jacket)
+    onOpenProduct?.('jacket', jacket)
   }
 
   const handleClose = () => setActive(null)
@@ -299,20 +289,7 @@ export default function JacketCarousel({
     animRef.current = animate(rotation, target, glide)
   }
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setActive(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
-  useEffect(() => {
-    if (!active) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [active])
 
   return (
     <section
@@ -452,22 +429,7 @@ export default function JacketCarousel({
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {active && (
-          <JacketProductPage
-            jacket={active}
-            index={activeIndex}
-            bagQtyByKey={bagQtyByKey}
-            wishlistKeys={wishlistKeys}
-            onToggleWishlist={onToggleWishlist}
-            sizeChoice={sizeChoice}
-            onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
-            onAdd={onAdd}
-            onSelect={(jacket) => setActive(jacket)}
-            onClose={handleClose}
-          />
-        )}
-      </AnimatePresence>
+
     </section>
   )
 }

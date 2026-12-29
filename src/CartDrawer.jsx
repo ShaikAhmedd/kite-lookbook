@@ -9,6 +9,7 @@ export default function CartDrawer({
   onUpdateQty,
   onRemove,
   onClear,
+  onOpenProduct,
 }) {
   const closeRef = useRef(null)
   const [order, setOrder] = useState(null)
@@ -165,29 +166,29 @@ export default function CartDrawer({
                           style={lookThumbStyle(item.thumb)}
                         />
                       ) : (
-                        <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border border-[#FBE8A6]/20 bg-[#3B487E] p-1.5">
+                        <button type="button" onClick={() => { onOpenProduct?.(item); onClose(); }} className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border border-[#FBE8A6]/20 bg-[#3B487E] p-1.5 transition-colors hover:border-[#F4976C]">
                           <img
                             src={item.image}
                             alt={item.name}
                             className="h-full w-full object-contain"
                           />
-                        </div>
+                        </button>
                       )}
 
                       <div className="flex min-w-0 flex-1 flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
+                          <button type="button" onClick={() => { onOpenProduct?.(item); onClose(); }} className="min-w-0 text-left">
                             <p className="font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] uppercase">
                               {item.category}
                               {item.size ? ` · ${item.size}` : ''}
                             </p>
-                            <h3 className="truncate font-wide text-xs font-semibold uppercase">
+                            <h3 className="truncate font-wide text-xs font-semibold uppercase hover:text-[#F4976C]">
                               {item.name}
                             </h3>
                             <p className="truncate text-[11px] text-[#FBE8A6]/70">
                               {item.subtitle}
                             </p>
-                          </div>
+                          </button>
                           <button
                             type="button"
                             onClick={() => onRemove(item.cartId)}

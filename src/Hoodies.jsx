@@ -5,7 +5,6 @@ import { applyFilters } from './filters.js'
 import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
 import { wishlistKey } from './wishlist.js'
 import WishlistButton from './WishlistButton.jsx'
-import HoodieProductPage from './HoodieProductPage.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const TICKER = 'HOODIES · KITE STUDIO · FIVE EDITIONS · '
@@ -19,37 +18,15 @@ export default function Hoodies({
   size,
   priceRange,
   onClearFilters,
-  requestedHoodie,
-  onClearRequestedHoodie,
+  onOpenProduct,
 }) {
-  const [active, setActive] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
   const visibleHoodies = useMemo(() => applyFilters(HOODIES, { search, size, priceRange }), [search, size, priceRange])
   const count = visibleHoodies.length
 
-  useEffect(() => {
-    if (requestedHoodie) {
-      setActive(requestedHoodie)
-      onClearRequestedHoodie?.()
-    }
-  }, [requestedHoodie, onClearRequestedHoodie])
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setActive(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
-  useEffect(() => {
-    if (!active) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [active])
 
-  const activeIndex = active ? HOODIES.findIndex((p) => p.id === active.id) : -1
 
   return (
     <section
@@ -112,7 +89,7 @@ export default function Hoodies({
                 >
                   <button
                     type="button"
-                    onClick={() => setActive(item)}
+                    onClick={() => onOpenProduct?.('hoodie', item)}
                     aria-label={`${item.name} product page`}
                     className="flex flex-1 flex-col text-left"
                   >
@@ -169,22 +146,7 @@ export default function Hoodies({
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {active && (
-          <HoodieProductPage
-            item={active}
-            index={activeIndex}
-            bagQtyByKey={bagQtyByKey}
-            wishlistKeys={wishlistKeys}
-            onToggleWishlist={onToggleWishlist}
-            sizeChoice={sizeChoice}
-            onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
-            onAdd={onAdd}
-            onSelect={setActive}
-            onClose={() => setActive(null)}
-          />
-        )}
-      </AnimatePresence>
+
     </section>
   )
 }

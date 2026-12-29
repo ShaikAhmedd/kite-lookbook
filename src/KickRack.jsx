@@ -22,14 +22,12 @@ export default function KickRack({
   size,
   priceRange,
   onClearFilters,
-  requestedKick,
-  onClearRequestedKick,
+  onOpenProduct,
 }) {
   const root = useRef(null)
   const leaveTimer = useRef(null)
   const [hovered, setHovered] = useState(null)
   const [keyboard, setKeyboard] = useState(null)
-  const [activeKickId, setActiveKickId] = useState(null)
   const [sizeChoice, setSizeChoice] = useState({})
   const [cols, setCols] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 4 : 2
@@ -73,20 +71,12 @@ export default function KickRack({
   }, [category, search, size, priceRange])
   const activeIndex = hovered ?? keyboard
   const kick = activeIndex === null ? null : visibleKicks[activeIndex] ?? null
-  const activeKick = activeKickId ? KICKS.find((k) => k.id === activeKickId) ?? null : null
-  const activeKickIndex = activeKick ? KICKS.findIndex((k) => k.id === activeKick.id) : -1
 
   useEffect(() => {
     setHovered(null)
     setKeyboard(null)
   }, [category, search, size, priceRange])
 
-  useEffect(() => {
-    if (requestedKick) {
-      setActiveKickId(requestedKick.id)
-      onClearRequestedKick?.()
-    }
-  }, [requestedKick, onClearRequestedKick])
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
@@ -115,22 +105,7 @@ export default function KickRack({
     return () => ctx.revert()
   }, [])
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') setActiveKickId(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
-  useEffect(() => {
-    if (!activeKickId) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [activeKickId])
 
   const cancelLeave = () => {
     if (leaveTimer.current) clearTimeout(leaveTimer.current)
@@ -155,7 +130,7 @@ export default function KickRack({
     onClick: () => {
       cancelLeave()
       setHovered(idx)
-      setActiveKickId(item.id)
+      onOpenProduct?.('kick', item)
     },
   })
 
@@ -332,22 +307,7 @@ export default function KickRack({
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {activeKick && (
-          <KickProductPage
-            kick={activeKick}
-            index={activeKickIndex}
-            bagQtyByKey={bagQtyByKey}
-            wishlistKeys={wishlistKeys}
-            onToggleWishlist={onToggleWishlist}
-            sizeChoice={sizeChoice}
-            onSize={(id, size) => setSizeChoice((old) => ({ ...old, [id]: size }))}
-            onAdd={onAdd}
-            onSelect={(selected) => setActiveKickId(selected.id)}
-            onClose={() => setActiveKickId(null)}
-          />
-        )}
-      </AnimatePresence>
+
     </section>
   )
 }

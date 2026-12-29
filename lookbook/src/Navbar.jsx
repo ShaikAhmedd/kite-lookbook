@@ -150,7 +150,7 @@ export default function Navbar({
             {LINKS.map((l) => (
               <li key={l.label} ref={l.categories ? kicksRef : undefined} className={l.categories ? 'relative' : undefined}>
                 <span className="inline-flex items-center gap-1">
-                  {l.label === 'Hoodies' || l.label === 'Outerwear' ? (
+                  {l.label === 'Hoodies' || l.label === 'Outerwear' || l.label === 'Kicks' ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -353,7 +353,7 @@ export default function Navbar({
           <ul className="flex flex-col divide-y divide-[#FBE8A6]/10">
             {LINKS.map((l) => (
               <li key={l.label}>
-                {l.label === 'Hoodies' || l.label === 'Outerwear' ? (
+                {l.label === 'Hoodies' || l.label === 'Outerwear' || l.label === 'Kicks' ? (
                   <button
                     type="button"
                     onClick={() => {

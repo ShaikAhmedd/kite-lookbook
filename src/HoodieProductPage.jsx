@@ -1,0 +1,197 @@
+import { motion } from 'framer-motion'
+import { HOODIES } from './hoodies.js'
+import { formatRupees, hoodieKey, hoodieToCartEntry } from './catalog.js'
+import { wishlistKey } from './wishlist.js'
+import WishlistButton from './WishlistButton.jsx'
+
+const pad = (n) => String(n).padStart(2, '0')
+
+export default function HoodieProductPage({
+  item,
+  index,
+  bagQtyByKey,
+  wishlistKeys,
+  onToggleWishlist,
+  sizeChoice,
+  onSize,
+  onAdd,
+  onSelect,
+  onClose,
+}) {
+  const selected = sizeChoice[item.id] ?? item.sizes[2]
+  const qtyInBag = bagQtyByKey[hoodieKey(item)] ?? 0
+  const others = HOODIES.filter((p) => p.id !== item.id).slice(0, 3)
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${item.name} product page`}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 24 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#1C2444] text-[#FBE8A6]"
+    >
+      <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[#FBE8A6]/15 bg-[#1C2444]/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4 md:px-12">
+        <button
+          type="button"
+          onClick={onClose}
+          className="py-1 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors hover:text-[#B4DFE5]"
+        >
+          ← Back to hoodies
+        </button>
+        <p className="hidden font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5] md:block">
+          KITE / HOODIES / {item.name.toUpperCase()}
+        </p>
+        <span className="font-mono text-[10px] tracking-[0.2em] text-[#B4DFE5]">
+          {pad(index + 1)} / {pad(HOODIES.length)}
+        </span>
+      </div>
+
+      <div className="mx-auto grid max-w-[1400px] gap-6 px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:gap-8 sm:px-5 sm:py-8 md:grid-cols-[1.1fr_1fr] md:gap-14 md:px-12 md:py-12">
+        <div className="md:sticky md:top-24 md:self-start">
+          <div className="relative flex h-[42dvh] min-h-[250px] max-h-[380px] items-center justify-center overflow-hidden rounded-sm border border-[#FBE8A6]/15 bg-[#435292] p-5 sm:p-8 md:h-auto md:max-h-none md:min-h-[620px]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(244,151,108,0.12),transparent_60%)]"
+            />
+            <span className="absolute top-3 left-3 font-mono text-[9px] tracking-[0.2em] text-[#B4DFE5] sm:top-4 sm:left-4 sm:text-[10px] sm:tracking-[0.24em]">
+              DROP 04 · HOODIES
+            </span>
+            <img
+              key={item.id}
+              src={item.image}
+              alt={item.name}
+              className="relative max-h-full w-full object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.7)] md:max-h-[68vh]"
+            />
+          </div>
+
+          <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
+            {HOODIES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-label={`View ${p.name}`}
+                aria-current={p.id === item.id}
+                onClick={() => onSelect(p)}
+                className={`flex aspect-square items-center justify-center border bg-[#3B487E] p-1 transition-colors ${
+                  p.id === item.id ? 'border-[#B4DFE5]' : 'border-[#FBE8A6]/15 hover:border-[#FBE8A6]/45'
+                }`}
+              >
+                <img src={p.image} alt="" className="h-full w-full object-contain" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-5 sm:gap-6">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5] sm:tracking-[0.26em]">
+              KITE STUDIO · {item.tag.toUpperCase()}
+            </p>
+            <h1 className="mt-2 font-wide text-2xl font-semibold tracking-tight uppercase sm:text-3xl md:text-5xl">
+              {item.name}
+            </h1>
+            <p className="mt-3 font-wide text-xl font-semibold text-[#D2FDFF] sm:mt-4 sm:text-2xl">{formatRupees(item.price)}</p>
+            <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#B4DFE5]">
+              INCLUSIVE OF ALL TAXES
+            </p>
+          </div>
+
+          <p className="max-w-lg text-sm leading-relaxed text-[#FBE8A6]/90">{item.note}</p>
+
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
+                SELECT SIZE
+              </span>
+              <span className="font-mono text-[10px] text-[#B4DFE5]">
+                TRUE TO SIZE · RELAXED FIT
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {item.sizes.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-label={`Size ${s}`}
+                  aria-pressed={selected === s}
+                  onClick={() => onSize(item.id, s)}
+                  className={`h-11 w-11 border-2 font-mono text-xs font-bold transition-colors ${
+                    selected === s
+                      ? 'border-[#B4DFE5] bg-[#F4976C] text-[#303C6C]'
+                      : 'border-[#FBE8A6]/25 bg-[#FBE8A6]/5 text-[#FBE8A6] hover:border-[#B4DFE5]'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onAdd(hoodieToCartEntry(item, selected))}
+              className="flex min-w-0 flex-1 items-center justify-between gap-3 border-2 border-[#303C6C]/40 bg-[#F4976C] px-4 py-3.5 font-wide text-[11px] font-semibold tracking-wider uppercase text-[#303C6C] shadow-[4px_4px_0_#B4DFE5] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4 sm:text-xs"
+            >
+              <span className="truncate">
+                {qtyInBag > 0
+                  ? `In Bag (${qtyInBag}) · Add ${selected}`
+                  : `Add ${selected} to Bag 🛒`}
+              </span>
+              <span className="shrink-0 font-mono">{formatRupees(item.price)}</span>
+            </button>
+            <WishlistButton
+              saved={wishlistKeys?.has(wishlistKey('hoodie', item.id)) ?? false}
+              onToggle={() => onToggleWishlist?.('hoodie', item)}
+              label={item.name}
+              className="h-12 w-12 text-lg sm:h-[54px] sm:w-[54px]"
+            />
+          </div>
+
+          <div className="border-t border-[#FBE8A6]/15">
+            {[
+              ['Fit & Sizing', 'Relaxed streetwear silhouette. Take your usual size for an easy layered fit, or size down for a closer cut.'],
+              ['Care', 'Check the garment label before washing. Cool wash inside out, dry flat, and avoid bleach to keep the shape and finish.'],
+              ['Delivery & Returns', 'Pan India delivery and international shipping. Easy 7-day exchange on unworn pieces with tags intact.'],
+            ].map(([title, body]) => (
+              <details key={title} className="group border-b border-[#FBE8A6]/15 py-3.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase">
+                  {title}
+                  <span className="text-[#B4DFE5] transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 pr-6 text-xs leading-relaxed text-[#B4DFE5]">{body}</p>
+              </details>
+            ))}
+          </div>
+
+          <div className="border-t border-[#FBE8A6]/15 pt-5">
+            <p className="mb-3 font-mono text-[10px] tracking-[0.22em] text-[#B4DFE5]">
+              MORE FROM HOODIES
+            </p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {others.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onSelect(p)}
+                  className="group border border-[#FBE8A6]/15 bg-[#3B487E] p-2 text-left transition-colors hover:border-[#B4DFE5]"
+                >
+                  <div className="flex aspect-square items-center justify-center">
+                    <img src={p.image} alt={p.name} className="h-full w-full object-contain" />
+                  </div>
+                  <p className="mt-2 truncate font-wide text-[9px] font-semibold uppercase group-hover:text-[#B4DFE5]">
+                    {p.name}
+                  </p>
+                  <p className="font-mono text-[9px] text-[#D2FDFF]">{formatRupees(p.price)}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
